@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gardian Website CMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://use.typekit.net/mhf1zre.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Visual basis: the Load Diagram Tool (styles.css). Single warm theme by choice. */
+:root{--ink:#202020;--ink-soft:#888;--ink-mid:#555;--page:#f4f2ee;--sheet:#fff;--line:#000;--lilac:#d2c3e4;--lilac-pale:#eee8f4;--indigo:#392564;--orange:#ff4423;--ok:#2f7d4f;--warn:#b7791f;--radius:4px;
+ --font:'adelle-sans','IBM Plex Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--page);font-size:14px;line-height:1.4}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:var(--ink)}
+h1,h2,h3{margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--page)}
+.gate[hidden]{display:none}
+.g-card{width:470px;max-width:calc(100% - 32px);padding:46px 32px;display:flex;flex-direction:column;align-items:center;gap:28px;background:var(--page);box-shadow:0 0 16px rgba(0,0,0,.35);border-radius:8px;text-align:center}
+.g-card h1{font-size:20px;font-weight:600}
+.g-card p{margin:0;font-size:16px;font-weight:300}
+.g-form{display:flex;flex-direction:column;align-items:center;gap:14px}
+.g-form[hidden],#g-alt[hidden]{display:none}
+.g-form input{width:240px;height:34px;border:2px solid var(--ink);border-radius:var(--radius);background:transparent;font-size:16px;text-align:center}
+.g-form .btn{width:240px;height:34px;font-size:16px}
+.g-div{display:flex;align-items:center;gap:10px;width:240px;font-size:12px;color:var(--ink-soft)}
+.g-div::before,.g-div::after{content:"";flex:1;height:1px;background:var(--ink-soft);opacity:.5}
+.g-status{font-size:12px;color:var(--ink-soft);max-width:320px;margin:0}
+.g-status.err{color:#c0392b}
+</style>
+<div class="gate" id="gate">
+  <div class="g-card">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:18px"><img src="assets/gardian-black.svg" alt="Gardian" style="width:100px"><h1>Website CMS</h1><p id="g-copy">Sign in to continue.</p></div>
+    <form class="g-form" id="g-form"><input id="g-email" type="email" placeholder="you@gardian.com" required aria-label="Email"><button class="btn" id="g-send" type="submit">Send code</button></form>
+    <div id="g-alt" class="g-form"><div class="g-div">or</div><button class="btn" id="g-ms" type="button">Sign in with Microsoft</button></div>
+    <form class="g-form" id="g-code-form" hidden><input id="g-code" inputmode="numeric" placeholder="code" required aria-label="Code"><button class="btn" type="submit">Verify code</button></form>
+    <p class="g-status" id="g-status" hidden></p>
+  </div>
+</div>
+<style>
+.page{height:100%;max-width:1180px;margin:0 auto;padding:40px 24px 0;display:flex;flex-direction:column;gap:24px;overflow:hidden}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.hdr-left{display:flex;align-items:center;gap:24px}
+.logo{width:100px;height:23.33px;display:block}
+.title{font-size:20px;font-weight:600;text-transform:capitalize}
+.hdr-right{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--ink-soft)}
+.who{color:var(--ink)}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line)}
+.tab{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;font-size:14px;color:var(--ink-soft);cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.tab:focus-visible,.btn:focus-visible,.search:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.view{flex:1;min-height:0;overflow:auto;padding-bottom:60px}
+.view[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 18px;background:transparent;border:2px solid var(--ink);border-radius:var(--radius);font-size:13px;line-height:18px;text-transform:capitalize;cursor:pointer;transition:border-width .15s,font-weight .15s;white-space:nowrap}
+.btn:hover{border-width:3px;font-weight:700}
+.btn:active{background:var(--ink);color:#fafafa;border-width:2px;font-weight:400}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn-ghost{border:0;text-decoration:underline;padding:0 4px;height:auto}
+.btn-ghost:hover{border:0;font-weight:700}
+.search{height:26px;width:220px;padding:0 10px;border:2px solid var(--ink);border-radius:var(--radius);background:transparent;font-size:13px}
+.search::placeholder{color:var(--ink-soft);text-transform:lowercase}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar-l,.toolbar-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tiles{display:flex;gap:12px;flex-wrap:wrap}
+.tile{border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px;min-width:120px;cursor:pointer;background:transparent;text-align:left}
+.tile.active{background:var(--ink);color:#fafafa}
+.tile b{display:block;font-size:20px;font-weight:600;line-height:1.1}
+.tile span{font-size:11px;text-transform:capitalize}
+.pill{display:inline-block;font-size:11px;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid var(--ink);white-space:nowrap}
+.pill.built{background:var(--ink);color:#fafafa}
+.pill.in-progress{background:var(--lilac);border-color:var(--lilac)}
+.pill.placeholder{background:#fff;border-style:dashed}
+.pill.not-started{color:var(--ink-soft);border-color:var(--ink-soft)}
+.pill.remove{color:var(--orange);border-color:var(--orange)}
+.table-h,.row{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:8px 0}
+.table-h{font-weight:700;font-size:14px}
+.row{font-size:12px}
+.row:hover{background:rgba(0,0,0,.04)}
+.c-url{width:300px;flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-h1{flex:1;min-width:0}
+.c-st{width:110px;flex:none}
+.c-note{width:260px;flex:none;color:var(--ink-mid);font-size:11px}
+.c-act{width:120px;flex:none;text-align:right}
+.group{margin:22px 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-mid)}
+select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:transparent;font-size:12px;padding:0}
+.empty{padding:24px 0;font-size:13px;color:var(--ink-soft)}
+.note{font-size:12px;color:var(--ink-mid);max-width:70ch;line-height:1.5}
+.err{color:#c0392b;font-size:12px}
+/* copy tab */
+.copy-wrap{display:grid;grid-template-columns:230px 1fr;gap:32px;min-height:0}
+.copy-nav{display:flex;flex-direction:column;gap:2px;font-size:13px;position:sticky;top:0;align-self:start}
+.copy-nav button{text-align:left;border:0;background:none;padding:6px 8px;border-radius:var(--radius);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.copy-nav button:hover{background:rgba(0,0,0,.05)}
+.copy-nav button.active{background:var(--ink);color:#fafafa}
+.copy-nav .cnt{font-size:11px;opacity:.6}
+.sect{margin-bottom:28px}
+.sect-t{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-mid);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.item{display:grid;grid-template-columns:180px 1fr 150px;gap:16px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.15);align-items:start}
+.item:hover{background:rgba(0,0,0,.03)}
+.i-label{font-size:12px;color:var(--ink-mid);padding-top:2px}
+.i-text{font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.i-meta{font-size:11px;color:var(--ink-soft);text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.tok{background:var(--lilac-pale);border-bottom:2px solid var(--lilac);padding:0 2px;border-radius:2px;cursor:help}
+.tok.miss{background:#fde8e4;border-bottom-color:var(--orange)}
+.flag{background:#fff3d6;border-bottom:2px solid var(--warn);padding:0 2px;border-radius:2px}
+.lnk{text-decoration:underline;text-decoration-color:var(--indigo);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
+.lnk .tok{text-decoration:underline;text-decoration-color:var(--indigo);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.lnk.nohref{text-decoration-style:dotted}
+.eye{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;color:var(--ink-soft)}
+.item.hidden .i-label{color:var(--ink-soft)}
+.item.hidden .i-text{color:var(--ink-mid)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:var(--radius);overflow:hidden}
+.seg button{border:0;background:transparent;padding:3px 10px;font-size:12px;cursor:pointer;text-transform:capitalize}
+.seg button.active{background:var(--ink);color:#fafafa}
+.pop{position:fixed;z-index:40;background:#fff;border:1px solid var(--ink);border-radius:var(--radius);box-shadow:0 4px 12px rgba(0,0,0,.15);padding:10px;width:360px;font-size:12px;display:flex;flex-direction:column;gap:8px}
+.pop[hidden]{display:none}
+.pop input{width:100%;height:26px;border:0;border-bottom:2px solid var(--ink);background:transparent;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pop input:focus{outline:none}
+.editor{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.editor textarea{width:100%;min-height:90px;border:0;border-bottom:2px solid var(--ink);background:transparent;font-size:14px;line-height:1.5;resize:vertical;padding:4px 0}
+.editor textarea:focus{outline:none}
+.ed-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
+.ed-row .grow{flex:1}
+.hint{font-size:11px;color:var(--ink-soft)}
+.tok-list{display:flex;flex-wrap:wrap;gap:6px}
+.tok-list button{border:1px solid var(--lilac);background:var(--lilac-pale);border-radius:2px;font-size:11px;padding:2px 6px;cursor:pointer}
+.tok-row{display:grid;grid-template-columns:200px 1fr 110px 70px 150px;gap:16px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.15);font-size:13px;align-items:center}
+.tok-row:hover{background:rgba(0,0,0,.03)}
+.tok-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.tok-val{font-size:14px}
+.k{font-size:11px;color:var(--ink-soft)}
+/* history panel */
+.panel{position:fixed;top:0;right:0;z-index:30;width:360px;height:100%;display:flex;flex-direction:column;padding:20px;background:#fff;border-left:1px solid var(--ink);box-shadow:-4px 0 12px rgba(0,0,0,.15)}
+.panel[hidden]{display:none}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel-h h2{font-size:16px;font-weight:700}
+.x{border:0;background:none;font-size:18px;cursor:pointer;line-height:1}
+.hist{flex:1;overflow-y:auto}
+.h-item{padding:10px 4px;border-bottom:1px solid var(--page);font-size:12px}
+.h-meta{font-size:11px;color:var(--ink-soft);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.h-target{font-weight:600;margin-bottom:4px}
+.h-before{color:var(--ink-soft);text-decoration:line-through;white-space:pre-wrap}
+.h-after{white-space:pre-wrap}
+.h-item .btn-ghost{font-size:11px;margin-top:4px}
+/* styles tab */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.swatch{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+.swatch i{display:block;height:48px}
+.swatch div{padding:6px 8px;font-size:11px}
+.swatch b{display:block;font-size:12px}
+.ts-row{display:grid;grid-template-columns:90px 70px 90px 1fr 1fr;gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.15)}
+.ts-sample{font-weight:400;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:760px){.copy-wrap,.two{grid-template-columns:1fr}.item{grid-template-columns:1fr}.i-meta{align-items:flex-start;text-align:left}.tok-row{grid-template-columns:1fr 1fr}.c-note,.c-url{width:auto}.panel{width:100%}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fafafa;padding:8px 14px;border-radius:var(--radius);font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+
+<div class="page">
+  <div class="hdr">
+    <div class="hdr-left">
+      <svg class="logo" viewBox="0 0 431.5 100" aria-label="Gardian"><g fill="#121212"><rect x=".17" y="86.4" width="431.33" height="13.6"/><polygon points="431.33 24.99 431.33 75.13 419.02 75.13 386.7 44.69 386.7 75.13 371.89 75.13 371.89 24.99 384.3 24.99 416.52 55.44 416.52 24.99 431.33 24.99"/><path d="M235.16,24.99h-27v9.53h26.32c11.8,0,19.53,5.94,19.53,15.54s-7.73,15.54-19.53,15.54h-12.56v-20.29h-13.75v29.82h27c19.44,0,32.77-9.89,32.77-25.07s-13.33-25.07-32.77-25.07"/><path d="M185.61,59.02c8.76-2.79,13.87-8.31,13.87-15.83,0-11.25-11.27-18.19-29.28-18.19h-29.18v50.14h15.6v-13.97h0v-9.24h0v-17.48h12.71c9.53,0,14.35,3.22,14.35,8.74s-4.81,8.74-14.35,8.74h-6.99c2.87,3.08,5.74,6.16,8.61,9.24h.01l9.21,9.89c1.26,1.36,2.53,2.71,3.79,4.07,0,0,0,0,0,0h0s16.76,0,16.76,0l-15.12-16.12Z"/><path d="M32.77,24.98h27v9.53h-26.32c-11.8,0-19.53,5.94-19.53,15.54s7.73,15.54,19.53,15.54h12.56v-20.29h13.75v29.82h-27C13.33,75.13,0,65.24,0,50.05s13.33-25.07,32.77-25.07"/><path d="M108.83,55.58l-9.76-19.2-9.76,19.2h19.52ZM113.31,64.39h-28.58l-5.45,10.74h-14.6l27.44-50.14h14.07l27.53,50.14h-14.95l-5.45-10.74Z"/><rect x="274.45" y="24.99" width="15.95" height="50.14"/><path d="M340.45,55.58l-9.76-19.2-9.76,19.2h19.52ZM344.93,64.39h-28.58l-5.45,10.74h-14.6l27.44-50.14h14.07l27.53,50.14h-14.95l-5.45-10.74Z"/><rect x=".17" width="431.33" height="13.6"/></g></svg>
+      <h1 class="title">Website CMS</h1>
+    </div>
+    <div class="hdr-right">
+      <span id="who" class="who"></span>
+      <span id="conn">Signed out</span>
+      <button class="btn" id="btn-hist" type="button">History</button>
+      <button class="btn btn-ghost" id="btn-out" type="button" hidden>sign out</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-tab="sitemap" type="button">Sitemap</button>
+    <button class="tab" data-tab="copy" type="button">Copy</button>
+    <button class="tab" data-tab="legal" type="button">Legal</button>
+    <button class="tab" data-tab="assets" type="button">Assets</button>
+    <button class="tab" data-tab="styles" type="button">Styles</button>
+  </nav>
+
+  <section class="view" id="v-sitemap">
+    <div class="toolbar">
+      <div class="tiles" id="sm-tiles"></div>
+      <div class="toolbar-r"><input class="search" id="sm-q" placeholder="find a page" aria-label="Find a page"></div>
+    </div>
+    <p class="note">Sitemap from the design handoff (60 pages, URL + H1), with the state of each page on the <code>ty-gard-page</code> branch. Started pages link to the team preview (aermkv.github.io/gardian-landing-page-preview); a page built locally but not pushed yet shows a 404 there. Hover a row for its note.</p>
+    <div id="sm-list"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="view" id="v-copy" hidden>
+    <div class="copy-wrap">
+      <nav class="copy-nav" id="copy-nav" aria-label="Copy sections"></nav>
+      <div id="copy-main"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-legal" hidden>
+    <p class="note">Parked for now. Items to keep in mind when the legal pages and notices are written; each becomes a copy item once there is text.</p>
+    <div id="legal-list"></div>
+  </section>
+
+  <section class="view" id="v-assets" hidden>
+    <div class="toolbar">
+      <div class="tiles" id="as-tiles"></div>
+      <div class="toolbar-r"><input class="search" id="as-q" placeholder="find a file" aria-label="Find a file"></div>
+    </div>
+    <p class="note">Inventory of <code>/public</code> in the website repo: what each file is, its size and the pages that use it. Previews are not shown here; open the file in the repo or the preview site.</p>
+    <div id="as-list"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="view" id="v-styles">
+    <div id="st-main"><div class="empty">Loading…</div></div>
+  </section>
+</div>
+
+<aside class="panel" id="panel" hidden aria-label="Version history">
+  <div class="panel-h"><h2>Version history</h2><button class="x" id="panel-x" type="button" aria-label="Close">×</button></div>
+  <div class="hint" id="hist-scope" style="margin-bottom:8px"></div>
+  <div class="hist" id="hist"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<div class="pop" id="pop" hidden role="dialog" aria-label="Link">
+  <div class="hint" id="pop-what"></div>
+  <label>Link target<br><input id="pop-href" placeholder="/products/ty-gard/ or https://…" spellcheck="false"></label>
+  <div class="ed-row"><button class="btn" id="pop-save" type="button">Save</button><button class="btn btn-ghost" id="pop-clear" type="button">remove link</button><button class="btn btn-ghost" id="pop-x" type="button">close</button><a id="pop-open" class="hint grow" style="text-align:right" target="_blank" rel="noopener" hidden>open ↗</a></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state={db:null,user:null,me:null,canEdit:false,pages:{},tokens:{},copy:{},assets:{},styles:null,legal:null,history:[],names:{},tab:'sitemap',copySel:'tokens',smFilter:'',histScope:null,links:{},vis:'all'};
+const HIDDEN_RE=/^(title tag|meta description|image alt|hero alt|.*scene alt|skip link|home link label|menu|viewer labels|layer toggles|preview-link notice|accordion placeholder|demo notice|controls|status line|typing label|handoff spec|status|columns)$/i;
+const LINK_RE=/^(link|links|cta|explore link|tech hub link|load planner link|contact link|homepage link|legal links|.* column)$/i;
+function isHidden(it){return typeof it.hidden==='boolean'?it.hidden:HIDDEN_RE.test(it.label||'')}
+function isLink(it,key){return !!(state.links[key]&&state.links[key].href)||(typeof it.link==='boolean'?it.link:LINK_RE.test(it.label||''))}
+const EYE='<svg class="eye" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2.2"/><path d="M2.5 13.5l11-11"/></svg>';
+const STATUS=[['built','Built'],['in-progress','In progress'],['placeholder','Built, placeholder copy'],['not-started','Not started'],['remove','To remove']];
+const stLabel=s=>(STATUS.find(x=>x[0]===s)||[s,s])[1];
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function fmtDate(ts){if(!ts)return'';const d=new Date(ts);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function nameOf(id){if(!id)return'';if(String(id).startsWith('claude'))return'Claude';if(id==='build')return'Site build';return String(id).split('@')[0]}
+async function resolveNames(){}
+
+/* ---------- tabs ---------- */
+function showTab(t){state.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['sitemap','copy','legal','assets','styles'].forEach(v=>{$('#v-'+v).hidden=v!==t});try{history.replaceState(null,'','#'+t)}catch(e){}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+const h0=(location.hash||'').slice(1);showTab(['sitemap','copy','legal','assets','styles'].includes(h0)?h0:'sitemap');
+
+/* ---------- token rendering ---------- */
+function renderText(txt){const parts=[];let last=0;const re=/\{\{([a-z0-9-]+)\}\}/g;let m;while((m=re.exec(txt))){parts.push(flagPlain(txt.slice(last,m.index)));const t=state.tokens[m[1]];parts.push(t?`<span class="tok" title="${esc(m[1])}">${esc(t.value)}</span>`:`<span class="tok miss" title="unknown token ${esc(m[1])}">{{${esc(m[1])}}}</span>`);last=re.lastIndex}parts.push(flagPlain(txt.slice(last)));return parts.join('')}
+const NAME_RE=/(Ty-Gard|Ty-Patch|Ty-Tool|Ty-Tape|Shock-Gard|Void-Gard|Void Gard|Mobile Dispenser|Mobile Tote Cart|TY-Gard)(?: (?:DS|LP|RF|XL|III|2000|Kit|Reverse))*[®™]?/g;
+function flagPlain(s){return esc(s).replace(NAME_RE,x=>`<span class="flag" title="Product name not tokenised: check the ®/™ treatment">${x}</span>`)}
+function tokensSorted(){return Object.values(state.tokens).filter(t=>t.kind!=='label'&&t.kind!=='link').sort((a,b)=>b.value.length-a.value.length)}
+function autoTokenize(txt){let out=txt;for(const t of tokensSorted()){if(!t.value||t.value.length<4)continue;const segs=out.split(/(\{\{[a-z0-9-]+\}\})/);out=segs.map(s=>s.startsWith('{{')?s:s.split(t.value).join('{{'+t.id+'}}')).join('')}return out}
+function unresolved(txt){return (txt.replace(/\{\{[a-z0-9-]+\}\}/g,'').match(NAME_RE)||[]).length}
+
+/* ---------- sitemap ---------- */
+const GROUP_ORDER=['Home & assistant','Products','Ty-Gard','Shock-Gard','Applications','Industries','Modes of transportation','Resources','About','Contact','Legal'];
+function renderSitemap(){const pages=Object.values(state.pages).sort((a,b)=>(a.order||0)-(b.order||0));const counts={};pages.forEach(p=>{counts[p.status]=(counts[p.status]||0)+1});
+ $('#sm-tiles').innerHTML=`<button class="tile ${state.smFilter===''?'active':''}" data-f=""><b>${pages.length}</b><span>pages</span></button>`+STATUS.map(([k,l])=>`<button class="tile ${state.smFilter===k?'active':''}" data-f="${k}"><b>${counts[k]||0}</b><span>${l}</span></button>`).join('');
+ $('#sm-tiles').querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{state.smFilter=b.dataset.f;renderSitemap()}));
+ const q=($('#sm-q').value||'').toLowerCase();const list=pages.filter(p=>(!state.smFilter||p.status===state.smFilter)&&(!q||(p.url+' '+p.h1+' '+(p.note||'')).toLowerCase().includes(q)));
+ if(!pages.length){$('#sm-list').innerHTML='<div class="empty">No pages yet.</div>';return}
+ const groups=GROUP_ORDER.filter(g=>list.some(p=>p.group===g));
+ let html=`<div class="table-h"><div class="c-url">URL</div><div class="c-h1">H1</div><div class="c-st" style="width:170px">Status</div><div class="c-act" style="width:150px">Preview · copy</div></div>`;
+ for(const g of groups){html+=`<div class="group">${esc(g)}</div>`;for(const p of list.filter(p=>p.group===g)){const hasCopy=!!state.copy[p.copy||p.id];const started=p.status!=='not-started'&&p.status!=='remove';
+  html+=`<div class="row" data-id="${esc(p.id)}" title="${esc(p.note||'')}"><div class="c-url" title="${esc(p.url)}">${esc(p.url)}</div><div class="c-h1">${esc(p.h1)}</div><div class="c-st" style="width:170px">${state.canEdit?`<select class="sel st-sel" data-id="${esc(p.id)}" aria-label="Status of ${esc(p.url)}">${STATUS.map(([k,l])=>`<option value="${k}" ${p.status===k?'selected':''}>${l}</option>`).join('')}</select>`:`<span class="pill ${esc(p.status)}">${esc(stLabel(p.status))}</span>`}</div><div class="c-act" style="width:150px">${started&&p.preview?`<a href="${esc(p.preview)}" target="_blank" rel="noopener">preview ↗</a>`:started?'<span class="k">no preview yet</span>':''}${hasCopy?` <button class="btn-ghost btn copy-link" data-copy="${esc(p.copy||p.id)}" type="button">copy</button>`:''}</div></div>`}}
+ $('#sm-list').innerHTML=html;
+ $('#sm-list').querySelectorAll('.st-sel').forEach(s=>s.addEventListener('change',()=>setPageStatus(s.dataset.id,s.value)));
+ $('#sm-list').querySelectorAll('.copy-link').forEach(b=>b.addEventListener('click',()=>{state.copySel=b.dataset.copy;showTab('copy');renderCopy()}))}
+$('#sm-q').addEventListener('input',renderSitemap);
+async function setPageStatus(id,status){try{await CMS.setPageStatus(id,status);toast('Status saved')}catch(e){toast('Could not save: '+(e.message||e))}}
+
+/* ---------- copy ---------- */
+function copyPages(){return Object.values(state.copy).sort((a,b)=>(a.order||0)-(b.order||0))}
+function renderCopy(){const nav=$('#copy-nav');const pages=copyPages();
+ nav.innerHTML=`<button class="${state.copySel==='tokens'?'active':''}" data-s="tokens"><span>Tokens</span><span class="cnt">${Object.keys(state.tokens).length}</span></button><div class="group" style="margin:14px 8px 4px">Pages</div>`+pages.map(p=>`<button class="${state.copySel===p.id?'active':''}" data-s="${esc(p.id)}"><span>${esc(p.title)}</span><span class="cnt">${(p.sections||[]).reduce((n,s)=>n+(s.items||[]).length,0)}</span></button>`).join('');
+ nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{state.copySel=b.dataset.s;renderCopy()}));
+ if(state.copySel==='tokens')renderTokens();else renderPageCopy(state.copySel)}
+function renderTokens(){const toks=Object.values(state.tokens).sort((a,b)=>(a.kind+a.key).localeCompare(b.kind+b.key));const use={};for(const p of copyPages())for(const s of p.sections||[])for(const it of s.items||[])for(const m of (it.text||'').matchAll(/\{\{([a-z0-9-]+)\}\}/g)){(use[m[1]]=use[m[1]]||new Set()).add(p.title)}
+ let html=`<div class="toolbar"><div class="toolbar-l"><h2 style="font-size:16px;font-weight:600">Tokens</h2><span class="hint">Reusable copy: product names with the ®/™ treatment from legal, taglines, labels. Pages reference a token as <code>{{id}}</code>; edit it once here and every page follows.</span></div><div class="toolbar-r">${state.canEdit?'<button class="btn" id="tok-new" type="button">+ New token</button>':''}</div></div>`;
+ let kind='';for(const t of toks){if(t.kind!==kind){kind=t.kind;html+=`<div class="group">${esc(kind)}</div>`}const ids=[...(use[t.id]||[])];
+  html+=`<div class="tok-row" data-id="${esc(t.id)}"><div><div class="tok-key">{{${esc(t.id)}}}</div><div class="k">${esc(t.key)}</div></div><div class="tok-val" id="tv-${esc(t.id)}">${esc(t.value)}${t.note?`<div class="k">${esc(t.note)}</div>`:''}</div><div class="k" title="${esc(ids.join(', '))}">${ids.length?ids.length+' page'+(ids.length>1?'s':''):'unused'}</div><div class="k">v${t.v||1}</div><div class="i-meta"><span>${t.updatedBy?esc(nameOf(t.updatedBy))+' · ':''}${esc(fmtDate(t.updatedAt))}</span>${state.canEdit?`<span><button class="btn btn-ghost tok-edit" data-id="${esc(t.id)}" type="button">edit</button> <button class="btn btn-ghost tok-hist" data-id="${esc(t.id)}" type="button">history</button></span>`:`<button class="btn btn-ghost tok-hist" data-id="${esc(t.id)}" type="button">history</button>`}</div></div>`}
+ $('#copy-main').innerHTML=html;
+ $('#copy-main').querySelectorAll('.tok-edit').forEach(b=>b.addEventListener('click',()=>editToken(b.dataset.id)));
+ $('#copy-main').querySelectorAll('.tok-hist').forEach(b=>b.addEventListener('click',()=>openHistory({ref:b.dataset.id})));
+ const nb=$('#tok-new');if(nb)nb.addEventListener('click',newToken)}
+function editToken(id){const t=state.tokens[id];const row=$('#copy-main').querySelector(`.tok-row[data-id="${id}"]`);if(!row||row.querySelector('.editor'))return;
+ const ed=document.createElement('div');ed.className='editor';ed.style.gridColumn='1/-1';ed.innerHTML=`<div class="ed-row"><label class="grow">Value<br><input class="search" style="width:100%" id="tv-in" value="${esc(t.value)}"></label><label>Kind<br><select class="sel" id="tk-in">${['brand','product','tool','tagline','label','link','legal'].map(k=>`<option ${t.kind===k?'selected':''}>${k}</option>`).join('')}</select></label></div><div class="ed-row"><label class="grow">Note<br><input class="search" style="width:100%" id="tn-in" value="${esc(t.note||'')}"></label></div><div class="ed-row"><button class="btn tok-save" type="button">Save</button><button class="btn btn-ghost tok-cancel" type="button">cancel</button><span class="hint">Saving writes a history entry with your name and the time.</span></div>`;
+ row.appendChild(ed);ed.querySelector('#tv-in').focus();ed.querySelector('.tok-cancel').addEventListener('click',renderTokens);
+ ed.querySelector('.tok-save').addEventListener('click',async()=>{const value=ed.querySelector('#tv-in').value.trim();const kind=ed.querySelector('#tk-in').value;const note=ed.querySelector('#tn-in').value.trim();if(!value)return;if(value===t.value&&kind===t.kind&&note===(t.note||'')){renderTokens();return}
+  try{await CMS.updateToken(id,{value,kind,note});document.querySelectorAll('.editor').forEach(e=>e.remove());refresh();toast('Token saved')}catch(e){toast('Could not save: '+(e.message||e))}})}
+function newToken(){const main=$('#copy-main');if(main.querySelector('.editor'))return;const ed=document.createElement('div');ed.className='editor';ed.innerHTML=`<div class="ed-row"><label>Id<br><input class="search" id="ni" placeholder="kebab-case-id"></label><label class="grow">Value<br><input class="search" style="width:100%" id="nv"></label><label>Kind<br><select class="sel" id="nk">${['brand','product','tool','tagline','label','link','legal'].map(k=>`<option>${k}</option>`).join('')}</select></label></div><div class="ed-row"><button class="btn n-save" type="button">Create</button><button class="btn btn-ghost n-cancel" type="button">cancel</button><span class="err" id="n-err"></span></div>`;main.insertBefore(ed,main.children[1]);ed.querySelector('.n-cancel').addEventListener('click',renderTokens);
+ ed.querySelector('.n-save').addEventListener('click',async()=>{const id=ed.querySelector('#ni').value.trim().toLowerCase();const value=ed.querySelector('#nv').value.trim();const kind=ed.querySelector('#nk').value;if(!/^[a-z0-9-]+$/.test(id)){ed.querySelector('#n-err').textContent='Id: lowercase letters, digits and hyphens.';return}if(state.tokens[id]){ed.querySelector('#n-err').textContent='That id exists.';return}if(!value)return;
+  try{await CMS.createToken({id,key:value,value,kind,note:''});document.querySelectorAll('.editor').forEach(e=>e.remove());refresh();toast('Token created')}catch(e){ed.querySelector('#n-err').textContent=e.message||String(e)}})}
+function renderPageCopy(id){const p=state.copy[id];if(!p){$('#copy-main').innerHTML='<div class="empty">No copy for this page yet.</div>';return}const pg=state.pages[p.page]||{};
+ let warn=0;for(const s of p.sections||[])for(const it of s.items||[])warn+=unresolved(it.text||'');
+ let nHid=0,nVis=0;for(const s of p.sections||[])for(const it of s.items||[])(isHidden(it)?nHid++:nVis++);
+ let html=`<div class="toolbar"><div class="toolbar-l"><h2 style="font-size:16px;font-weight:600">${esc(p.title)}</h2>${pg.url?`<span class="tok-key">${esc(pg.url)}</span>`:''}${pg.status?`<span class="pill ${esc(pg.status)}">${esc(stLabel(pg.status))}</span>`:''}${pg.preview&&pg.status!=='not-started'?`<a class="hint" href="${esc(pg.preview)}" target="_blank" rel="noopener">preview ↗</a>`:''}</div><div class="toolbar-r"><div class="seg" role="group" aria-label="Show"><button type="button" data-v="all" class="${state.vis==='all'?'active':''}">all ${nHid+nVis}</button><button type="button" data-v="visible" class="${state.vis==='visible'?'active':''}">on-page ${nVis}</button><button type="button" data-v="hidden" class="${state.vis==='hidden'?'active':''}">hidden ${nHid}</button></div>${warn?`<span class="hint"><span class="flag">${warn} product name${warn>1?'s':''}</span> not tokenised</span>`:''}<button class="btn" id="pg-hist" type="button">Page history</button></div></div>${p.note?`<p class="note">${esc(p.note)}</p>`:''}<p class="hint" style="margin:-8px 0 16px">${EYE}hidden = not seen on the page (meta, alt text, interface labels). <span class="lnk">Underlined</span> = a link; hover to see the target, right-click to change it.</p>`;
+ for(const s of p.sections||[]){const items=(s.items||[]).filter(it=>state.vis==='all'||(state.vis==='hidden')===isHidden(it));if(!items.length)continue;html+=`<div class="sect" id="s-${esc(s.id)}"><div class="sect-t">${esc(s.label)}</div>`;for(const it of items){const key=id+'/'+s.id+'/'+it.id;const hid=isHidden(it);const lk=isLink(it,key);const href=(state.links[key]||{}).href||'';
+  html+=`<div class="item ${hid?'hidden':''}" data-s="${esc(s.id)}" data-i="${esc(it.id)}"><div class="i-label">${hid?EYE:''}${esc(it.label)}</div><div class="i-text">${lk?`<span class="lnk ${href?'':'nohref'}" data-key="${esc(key)}" title="${href?'→ '+esc(href):'Link target not set — right-click to add'}">`:''}${it.text?renderText(it.text):'<span class="hint">(empty)</span>'}${lk?'</span>':''}</div><div class="i-meta"><span>v${it.v||1}${it.updatedBy?' · '+esc(nameOf(it.updatedBy)):''}</span><span>${esc(fmtDate(it.updatedAt))}</span><span>${state.canEdit?`<button class="btn btn-ghost it-edit" type="button">edit</button> `:''}<button class="btn btn-ghost it-hist" type="button">history</button></span></div></div>`}html+='</div>'}
+ $('#copy-main').innerHTML=html;
+ $('#copy-main').querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{state.vis=b.dataset.v;renderPageCopy(id)}));
+ $('#copy-main').querySelectorAll('.lnk[data-key]').forEach(el=>{el.addEventListener('contextmenu',e=>{e.preventDefault();openLinkPop(el.dataset.key,e.clientX,e.clientY)});el.addEventListener('click',e=>{if(e.altKey||e.metaKey){e.preventDefault();openLinkPop(el.dataset.key,e.clientX,e.clientY)}})});
+ $('#pg-hist').addEventListener('click',()=>openHistory({ref:id}));
+ $('#copy-main').querySelectorAll('.it-edit').forEach(b=>b.addEventListener('click',()=>{const it=b.closest('.item');editItem(id,it.dataset.s,it.dataset.i)}));
+ $('#copy-main').querySelectorAll('.it-hist').forEach(b=>b.addEventListener('click',()=>{const it=b.closest('.item');openHistory({ref:id+'/'+it.dataset.s+'/'+it.dataset.i})}))}
+function editItem(pid,sid,iid){const p=state.copy[pid];const s=(p.sections||[]).find(x=>x.id===sid);const it=(s.items||[]).find(x=>x.id===iid);const el=$('#copy-main').querySelector(`.item[data-s="${sid}"][data-i="${iid}"]`);if(!el||el.querySelector('.editor'))return;
+ const ed=document.createElement('div');ed.className='editor';const toks=Object.values(state.tokens).sort((a,b)=>a.key.localeCompare(b.key));
+ ed.innerHTML=`<textarea id="it-ta" aria-label="Copy for ${esc(it.label)}">${esc(it.text||'')}</textarea><div class="hint">Tokens are written as <code>{{id}}</code>. Product names typed in full are converted to tokens on save; a name whose ®/™ does not match a token stays highlighted.</div><div class="tok-list" id="tl">${toks.map(t=>`<button type="button" data-t="${esc(t.id)}" title="{{${esc(t.id)}}}">${esc(t.value)}</button>`).join('')}</div><div class="ed-row"><label>Shown<br><select class="sel" id="it-vis"><option value="visible" ${!isHidden(it)?'selected':''}>on the page</option><option value="hidden" ${isHidden(it)?'selected':''}>hidden (meta, alt, labels)</option></select></label><label>Is a link<br><select class="sel" id="it-lnk"><option value="no" ${!isLink(it,pid+'/'+sid+'/'+iid)?'selected':''}>no</option><option value="yes" ${isLink(it,pid+'/'+sid+'/'+iid)?'selected':''}>yes</option></select></label><label class="grow">Link target<br><input class="search" style="width:100%" id="it-href" value="${esc((state.links[pid+'/'+sid+'/'+iid]||{}).href||'')}" placeholder="/path/ or https://…"></label></div><div class="ed-row"><button class="btn it-save" type="button">Save</button><button class="btn btn-ghost it-cancel" type="button">cancel</button><span class="hint grow">Preview: <span id="it-prev"></span></span></div>`;
+ el.appendChild(ed);const ta=ed.querySelector('#it-ta');const prev=ed.querySelector('#it-prev');const upd=()=>{prev.innerHTML=renderText(ta.value)};upd();ta.addEventListener('input',upd);ta.focus();
+ ed.querySelector('#tl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=ta.selectionStart,z=ta.selectionEnd;ta.value=ta.value.slice(0,a)+'{{'+b.dataset.t+'}}'+ta.value.slice(z);ta.focus();upd()});
+ ed.querySelector('.it-cancel').addEventListener('click',()=>renderPageCopy(pid));
+ ed.querySelector('.it-save').addEventListener('click',async()=>{const text=autoTokenize(ta.value.trim());const key=pid+'/'+sid+'/'+iid;const hidden=ed.querySelector('#it-vis').value==='hidden';const link=ed.querySelector('#it-lnk').value==='yes';const href=ed.querySelector('#it-href').value.trim();const oldHref=(state.links[key]||{}).href||'';
+  const textChanged=text!==(it.text||''),flagsChanged=hidden!==isHidden(it)||link!==isLink(it,key),hrefChanged=href!==oldHref;if(!textChanged&&!flagsChanged&&!hrefChanged){renderPageCopy(pid);return}
+  try{const patch={};if(textChanged)patch.text=text;if(flagsChanged){patch.hidden=hidden;patch.is_link=link}if(hrefChanged){patch.href=href||null;patch.is_link=link||!!href}await CMS.updateItem(key,patch);document.querySelectorAll('.editor').forEach(e=>e.remove());refresh();toast('Saved')}catch(e){toast('Could not save: '+(e.message||e))}})}
+async function saveLink(key,href){await CMS.updateItem(key,{href:href||null,is_link:true})}
+let popKey=null;
+function openLinkPop(key,x,y){popKey=key;const pop=$('#pop');const href=(state.links[key]||{}).href||'';$('#pop-what').textContent=key;const inp=$('#pop-href');inp.value=href;inp.disabled=!state.canEdit;$('#pop-save').hidden=!state.canEdit;$('#pop-clear').hidden=!state.canEdit||!href;const o=$('#pop-open');if(/^https?:\/\//.test(href)){o.href=href;o.hidden=false}else o.hidden=true;pop.hidden=false;const r=pop.getBoundingClientRect();pop.style.left=Math.min(x,innerWidth-r.width-12)+'px';pop.style.top=Math.min(y+8,innerHeight-r.height-12)+'px';if(state.canEdit)inp.focus()}
+$('#pop-x').addEventListener('click',()=>{$('#pop').hidden=true});
+$('#pop-save').addEventListener('click',async()=>{try{await saveLink(popKey,$('#pop-href').value.trim());$('#pop').hidden=true;refresh();toast('Link saved')}catch(e){toast('Could not save: '+(e.message||e))}});
+$('#pop-clear').addEventListener('click',async()=>{try{await saveLink(popKey,'');$('#pop').hidden=true;refresh();toast('Link removed')}catch(e){toast('Could not save: '+(e.message||e))}});
+$('#pop-href').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pop-save').click();if(e.key==='Escape')$('#pop').hidden=true});
+document.addEventListener('mousedown',e=>{const pop=$('#pop');if(!pop.hidden&&!pop.contains(e.target))pop.hidden=true});
+
+/* ---------- history ---------- */
+function openHistory(scope){state.histScope=scope||null;$('#panel').hidden=false;renderHistory()}
+$('#btn-hist').addEventListener('click',()=>openHistory(null));$('#panel-x').addEventListener('click',()=>{$('#panel').hidden=true});
+async function renderHistory(){const sc=state.histScope;let list=state.history.slice().sort((a,b)=>b.ts-a.ts);if(sc&&sc.ref)list=list.filter(h=>h.ref===sc.ref||h.page===sc.ref||(h.ref||'').startsWith(sc.ref+'/'));
+ $('#hist-scope').textContent=sc&&sc.ref?'Showing: '+sc.ref+' · ':'All changes · ';if(sc&&sc.ref){const a=document.createElement('button');a.className='btn btn-ghost';a.type='button';a.textContent='show all';a.addEventListener('click',()=>openHistory(null));$('#hist-scope').appendChild(a)}
+ await resolveNames(list.map(h=>h.user));
+ $('#hist').innerHTML=list.length?list.slice(0,200).map(h=>`<div class="h-item"><div class="h-meta"><span>${esc(nameOf(h.user))}</span><span>${esc(fmtDate(h.ts))}</span></div><div class="h-target">${esc(h.target)}</div>${h.before?`<div class="h-before">${esc(h.before)}</div>`:''}<div class="h-after">${esc(h.after)}</div>${state.canEdit&&h.kind==='copy'&&h.before?`<button class="btn btn-ghost h-restore" data-id="${esc(h.id)}" type="button">restore previous</button>`:''}</div>`).join(''):'<div class="empty">No changes recorded yet.</div>';
+ $('#hist').querySelectorAll('.h-restore').forEach(b=>b.addEventListener('click',()=>restore(b.dataset.id)))}
+async function restore(hid){const h=state.history.find(x=>String(x.id)===String(hid));if(!h)return;try{await CMS.updateItem(h.ref,{text:h.before});toast('Restored')}catch(e){toast('Could not restore: '+(e.message||e))}}
+
+/* ---------- legal ---------- */
+function renderLegal(){const L=state.legal;if(!L){$('#legal-list').innerHTML='<div class="empty">Loading…</div>';return}
+ $('#legal-list').innerHTML=`<div class="table-h"><div class="c-url" style="width:260px">Item</div><div class="c-h1">What to keep in mind</div><div class="c-st">Status</div></div>`+(L.items||[]).map(i=>`<div class="row"><div class="c-url" style="width:260px;font-family:inherit;font-size:13px;white-space:normal">${esc(i.title)}</div><div class="c-h1" style="font-size:12px;line-height:1.5">${esc(i.text)}</div><div class="c-st"><span class="pill ${esc(i.status)}">${esc(stLabel(i.status))}</span></div></div>`).join('')}
+
+/* ---------- assets ---------- */
+let asFilter='';
+function renderAssets(){const groups=Object.values(state.assets).sort((a,b)=>(a.order||0)-(b.order||0));if(!groups.length){$('#as-list').innerHTML='<div class="empty">No assets listed yet.</div>';return}
+ const kinds={};groups.forEach(g=>(g.files||[]).forEach(f=>{kinds[f.kind]=(kinds[f.kind]||0)+1}));const total=groups.reduce((n,g)=>n+(g.files||[]).length,0);
+ $('#as-tiles').innerHTML=`<button class="tile ${asFilter===''?'active':''}" data-f=""><b>${total}</b><span>files</span></button>`+Object.entries(kinds).map(([k,n])=>`<button class="tile ${asFilter===k?'active':''}" data-f="${esc(k)}"><b>${n}</b><span>${esc(k)}</span></button>`).join('');
+ $('#as-tiles').querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{asFilter=b.dataset.f;renderAssets()}));
+ const q=($('#as-q').value||'').toLowerCase();let html=`<div class="table-h"><div class="c-url">File</div><div class="c-h1">Used on</div><div class="c-st">Kind</div><div class="c-st" style="width:80px;text-align:right">Size</div></div>`;
+ for(const g of groups){const fs=(g.files||[]).filter(f=>(!asFilter||f.kind===asFilter)&&(!q||(f.path+' '+(f.used||'')+' '+(f.note||'')).toLowerCase().includes(q)));if(!fs.length)continue;html+=`<div class="group">${esc(g.title)}${g.note?` <span class="k" style="text-transform:none;font-weight:400">· ${esc(g.note)}</span>`:''}</div>`;for(const f of fs)html+=`<div class="row"><div class="c-url" title="${esc(f.path)}">${esc(f.path)}</div><div class="c-h1" style="font-size:12px">${esc(f.used||'')}${f.note?`<div class="k">${esc(f.note)}</div>`:''}</div><div class="c-st"><span class="k">${esc(f.kind)}</span></div><div class="c-st" style="width:80px;text-align:right">${esc(f.size||'')}</div></div>`}
+ $('#as-list').innerHTML=html}
+$('#as-q').addEventListener('input',renderAssets);
+
+/* ---------- styles ---------- */
+function renderStyles(){const S=state.styles;if(!S){$('#st-main').innerHTML='<div class="empty">Loading…</div>';return}
+ let html=`<p class="note">${esc(S.intro||'')}</p><div class="group">Type scale · ${esc(S.scaleNote||'')}</div><div class="ts-row" style="font-weight:700;font-size:12px"><div>Step</div><div>Size</div><div>Weight</div><div>Used for</div><div>Figma style</div></div>`;
+ for(const r of S.scale||[])html+=`<div class="ts-row"><div class="k">${esc(r.step)}</div><div>${esc(r.size)}px</div><div class="k">${esc(r.weight)}</div><div><div class="ts-sample" style="font-size:${Math.min(+r.size,40)}px;font-weight:${r.w||400};${r.caps?'text-transform:uppercase;letter-spacing:.04em':''}">${esc(r.sample||r.use)}</div><div class="k">${esc(r.use)}</div></div><div class="k">${esc(r.figma||'')}</div></div>`;
+ html+=`<div class="two" style="margin-top:28px"><div><div class="group">Typeface &amp; weights</div>${(S.type||[]).map(t=>`<div class="row" style="font-size:13px"><div class="c-url" style="font-family:inherit;width:200px">${esc(t.k)}</div><div class="c-h1">${esc(t.v)}</div></div>`).join('')}</div><div><div class="group">Layout</div>${(S.layout||[]).map(t=>`<div class="row" style="font-size:13px"><div class="c-url" style="font-family:inherit;width:200px">${esc(t.k)}</div><div class="c-h1">${esc(t.v)}</div></div>`).join('')}</div></div>`;
+ html+=`<div class="group" style="margin-top:28px">Colour tokens · tokens.css</div><div class="sw">${(S.colors||[]).map(c=>`<div class="swatch"><i style="background:${esc(c.hex)}"></i><div><b>${esc(c.name)}</b>${esc(c.hex)}<br><span class="k">${esc(c.use||'')}</span></div></div>`).join('')}</div>`;
+ $('#st-main').innerHTML=html}
+
+/* ---------- boot ---------- */
+function renderAll(){renderSitemap();if(state.tab==='copy'||true)renderCopy();renderLegal();renderAssets();renderStyles()}
+let pending=false;
+function applyData(d){Object.assign(state,d);renderSitemap();renderCopy();if(!$('#panel').hidden)renderHistory()}
+async function refresh(){if(document.querySelector('.editor')||!$('#pop').hidden){pending=true;return}pending=false;try{applyData(await CMS.load());$('#conn').textContent='Up to date'}catch(e){$('#conn').textContent='Could not load: '+(e.message||e)}}
+setInterval(()=>{if(pending)refresh()},1500);
+async function boot(){
+ try{const r=await fetch('data/reference.json',{cache:'no-store'});const ref=await r.json();state.assets=ref.assets||{};state.legal=ref.legal||null;state.styles=ref.styles||null}catch(e){}
+ renderLegal();renderAssets();renderStyles();
+ const g=$('#gate'),st=$('#g-status');const show=(t,err)=>{st.textContent=t;st.className='g-status'+(err?' err':'');st.hidden=!t};
+ if(CMS.redirectError)show(CMS.redirectError,true);
+ $('#g-form').addEventListener('submit',async e=>{e.preventDefault();const em=$('#g-email').value.trim();if(!em)return;show('');const b=$('#g-send');b.disabled=true;b.textContent='Sending…';try{await CMS.sendCode(em);$('#g-form').hidden=true;$('#g-alt').hidden=true;$('#g-code-form').hidden=false;$('#g-copy').textContent='Enter the code sent to '+em+'.';$('#g-code').focus()}catch(err){show(err.message||'Could not send the code.',true)}finally{b.disabled=false;b.textContent='Send code'}});
+ $('#g-code-form').addEventListener('submit',async e=>{e.preventDefault();show('');try{await CMS.verifyCode($('#g-email').value.trim(),$('#g-code').value.trim())}catch(err){show(err.message||'That code didn’t work.',true)}});
+ $('#g-ms').addEventListener('click',async()=>{try{await CMS.signInMicrosoft()}catch(err){show(err.message,true)}});
+ $('#btn-out').addEventListener('click',()=>CMS.signOut());
+ let signedIn=false;
+ CMS.onAuth(async session=>{
+  if(signedIn&&!session)return location.reload();
+  if(!session||signedIn)return;signedIn=true;
+  const me=await CMS.me();
+  if(!me||me.role==='none'){g.hidden=false;$('#g-form').hidden=true;$('#g-alt').hidden=true;$('#g-code-form').hidden=true;$('#g-copy').textContent='Signed in as '+(me?me.email:'')+', but this email isn’t on the CMS editors list. Ask Anton to add you.';return}
+  g.hidden=true;state.me=me.email;state.canEdit=me.role==='admin'||me.role==='editor';
+  $('#who').textContent=me.email+(state.canEdit?'':' · read only');$('#btn-out').hidden=false;
+  $('#conn').textContent='Loading…';await refresh();CMS.subscribe(refresh);
+ });
+}
+function start(){if(window.CMS)boot();else window.addEventListener('cms-ready',boot,{once:true})}
+start();
+})();
+</script>
+<script type="module">import {store} from './src/store.js';window.CMS=store;window.dispatchEvent(new Event('cms-ready'));</script>
+</body>
+</html>

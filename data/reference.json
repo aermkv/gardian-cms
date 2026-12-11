@@ -1,0 +1,85 @@
+{
+"assets": {
+ "images-homepage": {"order":1,"title":"/images/homepage","note":"Fingerprinted at build (asset-versions.ts)","files":[
+  {"path":"hero-truck.jpg (+ -1264)","kind":"image","size":"196 KB","used":"Homepage hero","note":"Alt: A Gardian-branded truck carrying secured cargo on a desert highway"},
+  {"path":"ty-gard-ibc-poster.webp / .jpg","kind":"image","size":"64 KB","used":"Homepage products panel, Ty-Gard Portfolio (3D poster)","note":""},
+  {"path":"ty-gard-fibc-poster.webp / .jpg","kind":"image","size":"57 KB","used":"FIBC scene poster","note":""},
+  {"path":"shock-gard-auto-parts-poster.webp / .jpg","kind":"image","size":"66 KB","used":"Homepage products panel, Shock-Gard Portfolio (3D poster)","note":""},
+  {"path":"category-application.jpg (+@2x)","kind":"image","size":"38 KB","used":"Homepage category card: Application","note":"Alt: Rows of palletised munitions staged in a warehouse"},
+  {"path":"category-industry.jpg (+@2x)","kind":"image","size":"53 KB","used":"Homepage category card: Industry","note":""},
+  {"path":"category-mode-of-transportation.jpg (+@2x)","kind":"image","size":"34 KB","used":"Homepage category card: Mode of Transportation","note":""},
+  {"path":"sustainability-truck.jpg (+@2x)","kind":"image","size":"53 KB","used":"Homepage info accordion","note":""},
+  {"path":"chat-case-study.jpg (+@2x)","kind":"image","size":"7 KB","used":"Assistant chat sample source card","note":""},
+  {"path":"glow-*.webp / chat-glow.svg / glow-contact-dark.svg","kind":"graphic","size":"1.1 MB total","used":"Section glows: assistant, case, contact, footer, info a/b, menu, products","note":"10 files"}]},
+ "images-products": {"order":2,"title":"/images/products","note":"","files":[
+  {"path":"ty-gard-hero.jpg (+ -1264)","kind":"image","size":"332 KB","used":"Ty-Gard 900 header (Figma 1717:1936)","note":"Alt: IBC totes in a container, held by a Ty-Gard® band sealed with Ty-Patch®"},
+  {"path":"shock-gard-hero.jpg (+ -1264)","kind":"image","size":"230 KB","used":"Shock-Gard 900 header","note":"Alt: A test locomotive and a boxcar with its door open, showing cargo held by Shock-Gard® panels"},
+  {"path":"tools-poster.webp / .jpg","kind":"image","size":"22 KB","used":"Tools & Accessories 3D poster","note":""}]},
+ "images-sustainability": {"order":3,"title":"/images/sustainability","note":"Linear economy sequence, each with a -678 size","files":[
+  {"path":"natural-resources.webp","kind":"image","size":"314 KB","used":"Sustainability, Shock-Gard Circular Economy","note":"Alt: A forested mountain valley with a glacial lake"},
+  {"path":"take.webp","kind":"image","size":"260 KB","used":"Sustainability, Shock-Gard Circular Economy","note":"Alt: An open-pit mine with haul trucks on its terraces"},
+  {"path":"make.webp","kind":"image","size":"209 KB","used":"Sustainability, Shock-Gard Circular Economy","note":"Alt: A factory hall producing wooden pallets and bracing"},
+  {"path":"consume.webp","kind":"image","size":"149 KB","used":"Sustainability, Shock-Gard Circular Economy","note":"Alt: A loading dock where a trailer is unloaded, with used wooden blocking piled by the door"},
+  {"path":"dump.webp","kind":"image","size":"198 KB","used":"Sustainability, Shock-Gard Circular Economy","note":"Alt: A landfill piled with discarded pallets, crates and plastic"}]},
+ "images-compliance": {"order":4,"title":"/images/compliance","note":"Agency marks, drawn as single-colour SVG","files":[
+  {"path":"uscg.svg","kind":"logo","size":"76 KB","used":"Compliance approvals","note":"U.S. Coast Guard"},
+  {"path":"dow.svg","kind":"logo","size":"277 KB","used":"Compliance approvals","note":"U.S. Department of War; large, worth simplifying"},
+  {"path":"aar.svg","kind":"logo","size":"40 KB","used":"Compliance approvals","note":"Association of American Railroads"},
+  {"path":"dot.svg","kind":"logo","size":"9 KB","used":"Compliance approvals","note":"U.S. Department of Transportation"},
+  {"path":"imo.svg","kind":"logo","size":"84 KB","used":"Compliance approvals","note":"International Maritime Organization"}]},
+ "videos": {"order":5,"title":"/videos","note":"Self-hosted (the Vimeo link expires)","files":[
+  {"path":"compliance/ty-gard-ds-army-aar-tests.mp4","kind":"video","size":"4:43","used":"Compliance test film: Ty-Gard DS™ DAC + AAR","note":"+ ty-gard-ds-dac-loop.mp4 and -poster.jpg"},
+  {"path":"compliance/shock-gard-aar-test.mp4","kind":"video","size":"2:12","used":"Compliance test film: Shock-Gard® AAR","note":"+ shock-gard-aar-loop.mp4 and -poster.jpg; same footage as the LinkedIn AAR video"},
+  {"path":"shock-gard/how-it-works.mp4","kind":"video","size":"6.1 MB","used":"Shock-Gard How It Works","note":"+ how-it-works-poster.jpg; from shock-gard.com/product"}]},
+ "models": {"order":6,"title":"/models (3D, glTF + Draco)","note":"From the Tech Hub; white-studio scenes with baked shadows in version D","files":[
+  {"path":"ty-gard-ibc/","kind":"3D","size":"15 MB","used":"Homepage, Ty-Gard Portfolio, How to Use","note":"Truck, trailer, container, IBC totes, shuttles, Ty-Gard and Ty-Patch layers"},
+  {"path":"shock-gard-auto-parts/","kind":"3D","size":"15 MB","used":"Homepage, Shock-Gard Portfolio","note":"TTX and reefer railcars, auto parts, bags, cans, bins, roll paper; MAPS textures"},
+  {"path":"ty-gard-tools/","kind":"3D","size":"7 MB","used":"Ty-Gard Tools & Accessories","note":"installation_cart, mobile_dispenser, ty_gard_ds_tensioning_tools"},
+  {"path":"/vendor/draco","kind":"3D","size":"","used":"All 3D scenes","note":"Decoder"}]},
+ "sequences": {"order":7,"title":"/sequences (scroll animation frames)","note":"Blender-rendered truck explode / securement sequence","files":[
+  {"path":"ty-gard-ibc/ (90 frames)","kind":"sequence","size":"31 MB","used":"Assembly scroll section (IBC cargo, current)","note":"Cargo changed from FIBCs to IBCs"},
+  {"path":"ty-gard-fibc/ (90 frames)","kind":"sequence","size":"11 MB","used":"Assembly scroll section (earlier FIBC version)","note":""}]},
+ "fonts": {"order":8,"title":"/fonts","note":"","files":[
+  {"path":"figtree-latin-wght-normal.woff2","kind":"font","size":"","used":"Prototype fallback for Adelle Sans","note":"OFL; production loads Adelle Sans from Adobe Fonts (kit mhf1zre)"}]}
+},
+"legal": {"items":[
+ {"title":"Privacy Policy page","text":"Required for production (handoff §7). Covers the inquiry form, the Load Planner submissions, the assistant conversations and any analytics. URL to confirm (/privacy-policy/).","status":"not-started"},
+ {"title":"Terms of Use page","text":"Required for production. Footer links to it as “Terms of use”.","status":"not-started"},
+ {"title":"Cookie / consent banner","text":"Needed if analytics, embedded video or the assistant set cookies. Decide the consent tool and whether non-essential cookies exist at all; prefer no banner if none do.","status":"not-started"},
+ {"title":"Trademark legend","text":"Footer line listing the ® and ™ marks (token tm-legend is a draft). Marks in running copy follow the tokens; the legend only has to appear once per page.","status":"in-progress"},
+ {"title":"Compliance and approval claims","text":"Every agency named on the Compliance page and the homepage accordion must be backed by a document in the Load Diagram Tool Documents view (TDS/SDS, test reports). Keep the wording “tested and approved” consistent.","status":"in-progress"},
+ {"title":"AI assistant disclosure","text":"“AI can make mistakes — a specialist can confirm.” shown in the panel; data-handling sentence needed once the assistant is live.","status":"in-progress"},
+ {"title":"Test footage and customer names","text":"DAC / AAR films and customer names (General Dynamics, Kellanova, P&G) need release confirmation before publishing case studies.","status":"not-started"},
+ {"title":"Third-party marks","text":"Agency logos (USCG, DoW, AAR, DOT, IMO) are used as references to approvals; check usage rules for each.","status":"not-started"},
+ {"title":"Carbon calculator disclaimer","text":"Results are estimates; state the method and sources (e.g. AAR fuel-efficiency figures) next to the calculator.","status":"not-started"},
+ {"title":"Image licences","text":"Sustainability sequence images and category photos: record the source and licence of each in the Assets tab.","status":"not-started"}]},
+"styles": {
+ "intro":"Type and colour as used on the built pages (src/styles/tokens.css, type-scale.css, product-captions.css). Version D pages use the 1.25 scale, 900px sections and sentence-case captions.",
+ "scaleNote":"1.25 major third, base 16 (Figma styles “Scale / …”)",
+ "scale":[
+  {"step":"hero","size":61,"weight":"Regular","w":400,"use":"Hero heading","figma":"Scale / Hero","sample":"Since 1961, results unmatched"},
+  {"step":"display","size":49,"weight":"Regular, 115% for quotes","w":400,"use":"Intro heading, case-study quote","figma":"Scale / Display","sample":"Cargo protected by technology"},
+  {"step":"h1","size":39,"weight":"Regular, 120%","w":400,"use":"Page h1 (section headings on version D drop to 31)","figma":"Scale / H1","sample":"Less waste on every load"},
+  {"step":"h2","size":31,"weight":"Regular, 125%, -1%","w":400,"use":"Section headings: Our Products, Cargo Protection by Category, Get in touch","figma":"Scale / H2","sample":"Our Products"},
+  {"step":"h3","size":25,"weight":"Regular, 125%","w":400,"use":"Load Planner questions, card headings","figma":"Scale / H3","sample":"What are you shipping?"},
+  {"step":"h4 / lead","size":20,"weight":"Regular, 125%","w":400,"use":"Lead copy, answer rows, buttons, intro links","figma":"Scale / H4, Body large","sample":"Gardian’s technologies bring new solutions"},
+  {"step":"body","size":16,"weight":"Regular, 150%","w":400,"use":"Body copy, chips, checkboxes","figma":"Scale / Body","sample":"Ty-Gard® is a flexible restraint system that prevents cargo damage."},
+  {"step":"caption","size":13,"weight":"Semibold (600)","w":600,"caps":true,"use":"Captions, eyebrows, step numbers, status text. All-caps on homepage C; sentence case on version D and Sustainability","figma":"Scale / Caption","sample":"Case study"}],
+ "type":[
+  {"k":"Typeface","v":"Adelle Sans (Adobe Fonts); Figtree self-hosted in the prototype; IBM Plex Sans in the internal tools"},
+  {"k":"Weights","v":"Light 350 · Regular 400 · Medium 500 · Bold 700 (Adelle has no Medium: tools use 600 Semibold)"},
+  {"k":"Headings","v":"Regular weight; hierarchy by size, not colour; baselines sit on the grid rules"},
+  {"k":"Labels","v":"Category labels in Title Case (IBC Totes, Food & Beverage); link phrases in sentence case (Learn more, All case studies)"},
+  {"k":"Accent face","v":"Embarcadero MVB Pro was a candidate; not adopted"}],
+ "layout":[
+  {"k":"Frame","v":"1440px desktop; every measurement × --u = min(1px, 100vw/1440)"},
+  {"k":"Sections","v":"900px high, one scroll per section (anchored), breadcrumbs on every page"},
+  {"k":"Grid rules","v":"1px lavender rules rgba(161,134,194,.35) on light, rgba(255,255,255,.3) on dark; 6 columns, 120px margins"},
+  {"k":"Radius","v":"8px (cards), 6px (buttons, viewer controls)"},
+  {"k":"Focus ring","v":"0 0 0 3px rgba(135,71,255,.85)"},
+  {"k":"Photo treatment","v":"grayscale(8%) contrast(104%), slow scale 1.02 → 1.06 on scroll"},
+  {"k":"3D viewer buttons","v":"48×48, radius 6, 1px #202020 border, #FAFAFA fill; hover inverted; hidden layer 35% opacity"}],
+ "colors":[
+  {"name":"bg","hex":"#fafafa","use":"Page background"},{"name":"ink","hex":"#202020","use":"Text"},{"name":"ink-soft","hex":"#737373","use":"Secondary text"},{"name":"ink-muted","hex":"#6b6b6b","use":"Chat meta text"},{"name":"paper","hex":"#f3f1ed","use":"Warm ground"},{"name":"indigo","hex":"#392564","use":"Brand purple: hero, fills, dark panels"},{"name":"assistant","hex":"#402f75","use":"Assistant chat only"},{"name":"plum","hex":"#442054","use":"Accent"},{"name":"plum-deep","hex":"#2d083c","use":"Accent, dark gradients"},{"name":"lilac","hex":"#d2c3e4","use":"Category cards, user bubbles"},{"name":"lilac-light","hex":"#ded5ea","use":"Tint"},{"name":"lilac-pale","hex":"#eee8f4","use":"Tint"},{"name":"sky","hex":"#399cd7","use":"Blue (87% in use); Load Planner outline"},{"name":"blue-steel","hex":"#347eb1","use":"Blue, darker"},{"name":"violet","hex":"#8747ff","use":"Focus ring, glow"},{"name":"violet-2","hex":"#8c3ded","use":"Glow"},{"name":"orange","hex":"#ff4423","use":"Accent (rare)"},{"name":"silver","hex":"#c0c0c0","use":"Neutral"},{"name":"stone","hex":"#9a958c","use":"Neutral"},{"name":"bubble","hex":"#ececec","use":"Assistant reply bubble"}]
+}
+}
