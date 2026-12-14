@@ -33,7 +33,7 @@ function shape(rows) {
     const doc = copy[it.doc] || (copy[it.doc] = { id: it.doc, page: it.page_id, order: 999, title: it.doc, note: "", sections: [] });
     let s = doc.sections.find((x) => x.id === it.section);
     if (!s) doc.sections.push((s = { id: it.section, label: it.section_label, items: [] }));
-    s.items.push({ id: it.item, label: it.label, text: it.text, hidden: it.hidden, link: it.is_link, v: it.version, updatedAt: it.updated_at, updatedBy: it.updated_by });
+    s.items.push({ id: it.item, label: it.label, text: it.text, hidden: it.hidden, link: it.is_link, onSite: it.on_site !== false, v: it.version, updatedAt: it.updated_at, updatedBy: it.updated_by });
     if (it.href) links[`${it.doc}/${it.section}/${it.item}`] = { key: `${it.doc}/${it.section}/${it.item}`, href: it.href };
   }
   const history = rows.history.map((h) => ({ id: h.id, ts: Date.parse(h.at), user: h.actor, kind: h.kind, target: h.target, before: h.before || "", after: h.after || "", ref: h.ref, page: h.ref.split("/")[0] }));
