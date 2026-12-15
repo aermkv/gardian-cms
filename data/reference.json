@@ -72,7 +72,7 @@
   {"k":"Headings","v":"Hierarchy by size, not colour; section headings 39 Semibold; baselines sit on the grid rules"},
   {"k":"Labels","v":"Category labels in Title Case (IBC Totes, Food & Beverage); link phrases in sentence case (Learn more, All case studies)"},
   {"k":"Accent face","v":"Embarcadero MVB Pro was a candidate; not adopted"},
-  {"k":"Hover","v":"Links and text buttons get heavier on hover (Regular → Semibold), eased in and out over 0.35s, without shifting the layout. Adelle’s weights are separate fonts, so the heavier copy cross-fades in over the text (.hover-weight in base.css) rather than animating font-weight. Same everywhere (e.g. “Ask the Gardian Assistant →”, breadcrumbs)"},
+  {"k":"Hover","v":"Links and text buttons get heavier on hover (Regular → Semibold), eased in and out over 0.35s, without shifting the layout. Same everywhere (e.g. “Ask the Gardian Assistant →”, breadcrumbs)"},
   {"k":"Load Planner switch","v":"“Try the” Light + “Load Planner Pro” Semibold, small, no outline; under Pro, “General contact information” at 20"}],
  "layout":[
   {"k":"Frame","v":"1440px desktop; every measurement × --u = min(1px, 100vw/1440)"},
