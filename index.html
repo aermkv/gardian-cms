@@ -404,7 +404,7 @@ const OLD_ORIGIN={'gardian.com':'https://gardian.com','ty-gard.com':'https://ty-
 const SITES=['gardian.com','ty-gard.com','shock-gard.com'];
 const SITE_NOTE={'gardian.com':'Same domain as the new site: the new host answers these old addresses with redirects.','ty-gard.com':'Applies once ty-gard.com forwards to gardian.com (then also Search Console → Change of Address).','shock-gard.com':'Applies once shock-gard.com forwards to gardian.com (then also Search Console → Change of Address).'};
 // a page's search title and description are its copy items under meta (one place to edit them: the Copy tab)
-const META_OVERRIDE={'ty-gard-products':{title:'ty-gard/products/title',description:'ty-gard/meta/description'}};
+const META_OVERRIDE={'ty-gard-products':{title:'ty-gard/products/title',description:'ty-gard/meta/description'},'shock-gard-products':{title:'shock-gard/products/title',description:'shock-gard/meta/description'}};
 function itemByKey(key){const [d,s,i]=key.split('/');const doc=state.copy[d];const sec=doc&&(doc.sections||[]).find(x=>x.id===s);return sec&&(sec.items||[]).find(x=>x.id===i)}
 function renderPlain(txt){return txt.replace(/\{\{([a-z0-9-]+)\}\}/g,(m,id)=>state.tokens[id]?state.tokens[id].value:m)}
 function pageMeta(p){const o=META_OVERRIDE[p.id];let tk,dk;if(o){tk=o.title;dk=o.description}else{const doc=Object.values(state.copy).filter(c=>c.page===p.id).sort((a,b)=>(a.order||0)-(b.order||0))[0];if(!doc)return{doc:null};tk=doc.id+'/meta/title';dk=doc.id+'/meta/description'}
