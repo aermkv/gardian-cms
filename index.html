@@ -184,6 +184,23 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
 .chip.warn{border-color:var(--orange);color:var(--orange)}
 .chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.15);font-size:12px;align-items:baseline}
 .chk .c-st{width:110px;flex:none}
+.pub{border-bottom:1px solid var(--line);padding:10px 0}
+.pub.pending{border:1px dashed var(--ink-soft);border-radius:var(--radius);padding:10px 12px;margin-bottom:12px}
+.pub-h{display:flex;align-items:center;gap:14px;font-size:12px}
+.pub-d{width:120px;flex:none;color:var(--ink-mid)}
+.pub-h .pill{flex:none}
+.pub-tr{width:190px;flex:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pub-w{flex:1;min-width:0;color:var(--ink-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pub-l{flex:none;display:flex;align-items:center;gap:10px;font-size:11.5px}
+.pub-b{margin:8px 0 2px 134px;display:flex;flex-direction:column;gap:4px}
+.pc{font-size:12px}
+.pc a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.pe{display:grid;grid-template-columns:70px minmax(0,1.2fr) minmax(0,2fr) 150px;gap:12px;font-size:11.5px;padding:3px 0;border-top:1px solid rgba(0,0,0,.08);align-items:baseline}
+.pe-k{color:var(--ink-soft);text-transform:uppercase;font-size:10px;letter-spacing:.04em}
+.pe-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe-ch{color:var(--ink-mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe-ch s{color:var(--ink-soft)}
+.pe-w{color:var(--ink-soft);text-align:right;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fafafa;padding:8px 14px;border-radius:var(--radius);font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -197,7 +214,6 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
     <div class="hdr-right">
       <span id="who" class="who"></span>
       <span id="conn">Signed out</span>
-      <button class="btn" id="btn-hist" type="button">History</button>
       <button class="btn btn-ghost" id="btn-out" type="button" hidden>sign out</button>
     </div>
   </div>
@@ -208,6 +224,7 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
     <button class="tab" data-tab="assets" type="button">Assets</button>
     <button class="tab" data-tab="styles" type="button">Styles</button>
     <button class="tab" data-tab="seo" type="button">SEO</button>
+    <button class="tab" data-tab="history" type="button">History</button>
   </nav>
 
   <section class="view" id="v-sitemap">
@@ -248,6 +265,11 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
     <div id="seo-main"><div class="empty">Loading…</div></div>
   </section>
 
+  <section class="view" id="v-history" hidden>
+    <div class="toolbar"><div class="tiles" id="hi-tiles"></div></div>
+    <div id="hi-main"><div class="empty">Loading…</div></div>
+  </section>
+
   <section class="view" id="v-styles" hidden>
     <div id="st-main"><div class="empty">Loading…</div></div>
   </section>
@@ -270,7 +292,7 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
 'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state={db:null,user:null,me:null,canEdit:false,pages:{},tokens:{},copy:{},assets:{},styles:null,legal:null,history:[],names:{},tab:'sitemap',copySel:'tokens',smFilter:'',histScope:null,links:{},vis:'all',redirects:[],seoView:'redirects',seoPage:'',seoFilter:'',seoRef:null};
+const state={db:null,user:null,me:null,canEdit:false,pages:{},tokens:{},copy:{},assets:{},styles:null,legal:null,history:[],names:{},tab:'sitemap',copySel:'tokens',smFilter:'',histScope:null,links:{},vis:'all',redirects:[],publishes:[],seoView:'redirects',seoPage:'',seoFilter:'',seoRef:null};
 const HIDDEN_RE=/^(title tag|meta description|image alt|hero alt|.*scene alt|skip link|home link label|menu|viewer labels|layer toggles|preview-link notice|accordion placeholder|demo notice|controls|status line|typing label|handoff spec|status|columns)$/i;
 const LINK_RE=/^(link|links|cta|explore link|tech hub link|load planner link|contact link|homepage link|legal links|.* column)$/i;
 function isHidden(it){return typeof it.hidden==='boolean'?it.hidden:HIDDEN_RE.test(it.label||'')}
@@ -284,9 +306,9 @@ function nameOf(id){if(!id)return'';if(String(id).startsWith('claude'))return'Cl
 async function resolveNames(){}
 
 /* ---------- tabs ---------- */
-function showTab(t){state.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['sitemap','copy','legal','assets','styles','seo'].forEach(v=>{$('#v-'+v).hidden=v!==t});try{history.replaceState(null,'','#'+t)}catch(e){}}
+function showTab(t){state.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['sitemap','copy','legal','assets','styles','seo','history'].forEach(v=>{$('#v-'+v).hidden=v!==t});try{history.replaceState(null,'','#'+t)}catch(e){}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-const h0=(location.hash||'').slice(1);showTab(['sitemap','copy','legal','assets','styles','seo'].includes(h0)?h0:'sitemap');
+const h0=(location.hash||'').slice(1);showTab(['sitemap','copy','legal','assets','styles','seo','history'].includes(h0)?h0:'sitemap');
 
 /* ---------- token rendering ---------- */
 function renderText(txt){const parts=[];let last=0;const re=/\{\{([a-z0-9-]+)\}\}/g;let m;while((m=re.exec(txt))){parts.push(flagPlain(txt.slice(last,m.index)));const t=state.tokens[m[1]];parts.push(t?`<span class="tok" title="${esc(m[1])}">${esc(t.value)}</span>`:`<span class="tok miss" title="unknown token ${esc(m[1])}">{{${esc(m[1])}}}</span>`);last=re.lastIndex}parts.push(flagPlain(txt.slice(last)));return parts.join('')}
@@ -368,7 +390,7 @@ document.addEventListener('mousedown',e=>{const pop=$('#pop');if(!pop.hidden&&!p
 
 /* ---------- history ---------- */
 function openHistory(scope){state.histScope=scope||null;$('#panel').hidden=false;renderHistory()}
-$('#btn-hist').addEventListener('click',()=>openHistory(null));$('#panel-x').addEventListener('click',()=>{$('#panel').hidden=true});
+$('#panel-x').addEventListener('click',()=>{$('#panel').hidden=true});
 async function renderHistory(){const sc=state.histScope;let list=state.history.slice().sort((a,b)=>b.ts-a.ts);if(sc&&sc.ref)list=list.filter(h=>h.ref===sc.ref||h.page===sc.ref||(h.ref||'').startsWith(sc.ref+'/'));
  $('#hist-scope').textContent=sc&&sc.ref?'Showing: '+sc.ref+' · ':'All changes · ';if(sc&&sc.ref){const a=document.createElement('button');a.className='btn btn-ghost';a.type='button';a.textContent='show all';a.addEventListener('click',()=>openHistory(null));$('#hist-scope').appendChild(a)}
  await resolveNames(list.map(h=>h.user));
@@ -442,6 +464,34 @@ function renderSeoLaunch(){const L=state.seoRef;if(!L){$('#seo-main').innerHTML=
  $('#seo-main').innerHTML=`<p class="note">${esc(L.intro||'')}</p>`+(L.checklist||[]).map(g=>`<div class="group">${esc(g.group)}</div>`+(g.items||[]).map(i=>`<div class="chk"><div class="c-st"><span class="pill ${esc(i.status)}">${esc(stLabel(i.status))}</span></div><div><b style="font-weight:600">${esc(i.title)}</b><div class="k" style="font-size:12px;line-height:1.5">${esc(i.text)}</div></div></div>`).join('')).join('')}
 $('#seo-q').addEventListener('input',renderSeo);
 
+/* ---------- History (builds of the site, with the CMS edits each one carried) ---------- */
+const PUB_ST={published:['ready','Published'],'no-change':['same','No changes'],failed:['needs','Failed'],conflict:['needs','Copy conflict']};
+const TRIG={cms:'CMS save',push:'Code push',manual:'Run by hand'};
+const KIND_LABEL={copy:'Copy',token:'Token',link:'Link',page:'Page',redirect:'Redirect'};
+let pubFilter='';const pubOpen=new Set();
+function shortText(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t}
+function editsBetween(from,to){return state.history.filter(h=>(from==null||h.ts>from)&&(to==null||h.ts<=to)).sort((a,b)=>b.ts-a.ts)}
+function editRows(list){return list.map(h=>`<div class="pe"><span class="pe-k">${esc(KIND_LABEL[h.kind]||h.kind)}</span><span class="pe-t" title="${esc(h.target)}">${esc(h.target)}</span><span class="pe-ch">${h.before?`<s>${esc(shortText(renderPlain(h.before),70))}</s> → `:''}${esc(shortText(renderPlain(h.after),90))}</span><span class="pe-w">${esc(nameOf(h.user))} · ${esc(fmtDate(h.ts))}</span></div>`).join('')}
+function editSummary(list){const c={};list.forEach(h=>{c[h.kind]=(c[h.kind]||0)+1});return Object.entries(c).map(([k,n])=>`${n} ${(KIND_LABEL[k]||k).toLowerCase()} edit${n>1?'s':''}`).join(' · ')}
+function renderPubs(){const P=state.publishes||[];const cnt={};P.forEach(p=>{cnt[p.status]=(cnt[p.status]||0)+1});
+ $('#hi-tiles').innerHTML=[['','builds',P.length],['published','published',cnt.published||0],['no-change','no changes',cnt['no-change']||0],['failed','failed or conflict',(cnt.failed||0)+(cnt.conflict||0)]].map(([k,l,n])=>`<button class="tile ${pubFilter===k?'active':''}" data-f="${k}"><b>${n}</b><span>${l}</span></button>`).join('');
+ $('#hi-tiles').querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{pubFilter=b.dataset.f;renderPubs()}));
+ // CMS snapshots in time order: a build carries the edits made after the previous build's snapshot
+ const snaps=P.filter(p=>p.snapshot).sort((a,b)=>a.snapshot-b.snapshot);const prevSnap=new Map();snaps.forEach((p,i)=>prevSnap.set(p.id,i?snaps[i-1].snapshot:null));
+ const latest=snaps.length?snaps[snaps.length-1].snapshot:null;
+ let html=`<p class="note">Every build of the site: when it ran, why (a save here in the CMS, or a code push on GitHub), what went out, and whether it published. Under each build are the CMS edits it carried. The website’s GitHub Action writes a row here at the end of every run, so a failed build shows up here too, with a link to its log. Version history for a single item is still on that item (its <i>history</i> button).</p>`;
+ if(!P.length)html+=`<div class="empty">No builds logged yet. The next save here or code push will appear once the build finishes (about a minute).</div>`;
+ const pending=latest!=null?editsBetween(latest,null):[];
+ if(pending.length&&!pubFilter)html+=`<div class="pub pending"><div class="pub-h"><span class="pill waiting">Waiting for the next build</span><span class="pub-w">${editSummary(pending)}</span></div><div class="pub-b">${editRows(pending)}</div></div>`;
+ for(const p of P.filter(p=>!pubFilter||p.status===pubFilter||pubFilter==='failed'&&p.status==='conflict')){const [sk,sl]=PUB_ST[p.status]||['same',p.status];
+  const edits=p.snapshot?editsBetween(prevSnap.get(p.id),p.snapshot):[];const open=pubOpen.has(p.id);
+  const who=p.trigger==='cms'?(edits[0]?nameOf(edits[0].user):'CMS'):(p.actor||'');
+  const code=p.commits.length?p.commits.map(c=>`<div class="pc">${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.sha)}</a>`:esc(c.sha||'')} ${esc(c.message||'')}${c.author?` <span class="k">· ${esc(c.author)}</span>`:''}</div>`).join(''):p.sha?`<div class="pc k">Built from ${esc(p.branch||'dev')} @ ${esc(p.sha)} · ${esc(shortText(p.message,110))}</div>`:'';
+  const ch=p.checks;const chk=ch?`<div class="pc k">Copy check: ${ch.conflicts?`<b class="err">${ch.conflicts} conflict${ch.conflicts>1?'s':''}</b> (${esc((ch.conflictKeys||[]).join(', '))}) · `:''}${ch.editorEdits||0} CMS edit${ch.editorEdits===1?'':'s'} kept · ${ch.codeChanges||0} code change${ch.codeChanges===1?'':'s'} waiting to sync · ${ch.newItems||0} new item${ch.newItems===1?'':'s'}</div>`:'';
+  html+=`<div class="pub" data-id="${p.id}"><div class="pub-h"><span class="pub-d">${esc(fmtDate(p.ts))}</span><span class="pill ${sk}">${sl}</span><span class="pub-tr">${esc(TRIG[p.trigger]||p.trigger)}${who?` · ${esc(who)}`:''}</span><span class="pub-w">${p.trigger==='push'&&p.commits.length?esc(shortText(p.commits[p.commits.length-1].message,80)):edits.length?editSummary(edits):''}</span><span class="pub-l"><span class="k">${esc(p.target)}</span>${p.siteUrl&&p.status==='published'?` <a href="${esc(p.siteUrl)}" target="_blank" rel="noopener">site ↗</a>`:''}${p.runUrl?` <a href="${esc(p.runUrl)}" target="_blank" rel="noopener">build log ↗</a>`:''}${(edits.length||code||chk)?` <button class="btn btn-ghost pub-t" type="button">${open?'less':'details'}</button>`:''}</span></div>${open?`<div class="pub-b">${code}${chk}${edits.length?editRows(edits):p.snapshot?'<div class="pc k">No CMS edits in this build.</div>':''}</div>`:''}</div>`}
+ $('#hi-main').innerHTML=html;
+ $('#hi-main').querySelectorAll('.pub-t').forEach(b=>b.addEventListener('click',()=>{const id=+b.closest('.pub').dataset.id;pubOpen.has(id)?pubOpen.delete(id):pubOpen.add(id);renderPubs()}))}
+
 /* ---------- legal ---------- */
 function renderLegal(){const L=state.legal;if(!L){$('#legal-list').innerHTML='<div class="empty">Loading…</div>';return}
  $('#legal-list').innerHTML=`<div class="table-h"><div class="c-url" style="width:260px">Item</div><div class="c-h1">What to keep in mind</div><div class="c-st">Status</div></div>`+(L.items||[]).map(i=>`<div class="row"><div class="c-url" style="width:260px;font-family:inherit;font-size:13px;white-space:normal">${esc(i.title)}</div><div class="c-h1" style="font-size:12px;line-height:1.5">${esc(i.text)}</div><div class="c-st"><span class="pill ${esc(i.status)}">${esc(stLabel(i.status))}</span></div></div>`).join('')}
@@ -468,7 +518,7 @@ function renderStyles(){const S=state.styles;if(!S){$('#st-main').innerHTML='<di
 /* ---------- boot ---------- */
 function renderAll(){renderSitemap();renderCopy();renderLegal();renderAssets();renderStyles();renderSeo()}
 let pending=false;
-function applyData(d){Object.assign(state,d);renderSitemap();renderCopy();renderSeo();if(!$('#panel').hidden)renderHistory()}
+function applyData(d){Object.assign(state,d);renderSitemap();renderCopy();renderSeo();renderPubs();if(!$('#panel').hidden)renderHistory()}
 async function refresh(){if(document.querySelector('.editor')||!$('#pop').hidden){pending=true;return}pending=false;try{applyData(await CMS.load());$('#conn').textContent='Up to date'}catch(e){$('#conn').textContent='Could not load: '+(e.message||e)}}
 setInterval(()=>{if(pending)refresh()},1500);
 async function boot(){

@@ -38,19 +38,21 @@ function shape(rows) {
   }
   const history = rows.history.map((h) => ({ id: h.id, ts: Date.parse(h.at), user: h.actor, kind: h.kind, target: h.target, before: h.before || "", after: h.after || "", ref: h.ref, page: h.ref.split("/")[0] }));
   const redirects = (rows.redirects || []).map((r) => ({ id: r.id, site: r.from_site, from: r.from_path, kind: r.kind, toPage: r.to_page || "", toUrl: r.to_url || "", code: r.code, decision: r.decision, note: r.note || "", order: r.sort, updatedAt: r.updated_at, updatedBy: r.updated_by }));
-  return { pages, tokens, copy, links, history, redirects };
+  const publishes = (rows.publishes || []).map((b) => ({ id: b.id, ts: Date.parse(b.at), runId: b.run_id, target: b.target, trigger: b.trigger, actor: b.actor || "", branch: b.branch || "", sha: b.commit_sha || "", message: b.commit_message || "", commits: b.commits || [], status: b.status, checks: b.checks || null, snapshot: b.cms_snapshot ? Date.parse(b.cms_snapshot) : null, runUrl: b.run_url || "", siteUrl: b.site_url || "" }));
+  return { pages, tokens, copy, links, history, redirects, publishes };
 }
 
 async function loadAll() {
-  const [pages, tokens, docs, items, history, redirects] = await Promise.all([
+  const [pages, tokens, docs, items, history, redirects, publishes] = await Promise.all([
     cms.from("pages").select("*"),
     cms.from("tokens").select("*"),
     cms.from("copy_docs").select("*"),
     cms.from("copy_items").select("*"),
     cms.from("history").select("*").order("at", { ascending: false }).limit(500),
     cms.from("redirects").select("*"),
+    cms.from("publishes").select("*").order("at", { ascending: false }).limit(200),
   ]);
-  return shape({ pages: fail(pages), tokens: fail(tokens), docs: fail(docs), items: fail(items), history: fail(history), redirects: redirects.error ? [] : redirects.data });
+  return shape({ pages: fail(pages), tokens: fail(tokens), docs: fail(docs), items: fail(items), history: fail(history), redirects: redirects.error ? [] : redirects.data, publishes: publishes.error ? [] : publishes.data });
 }
 
 const splitRef = (ref) => { const [doc, section, item] = ref.split("/"); return { doc, section, item }; };
@@ -82,7 +84,7 @@ export const store = {
     let t;
     const kick = () => { clearTimeout(t); t = setTimeout(onChange, 250); };
     const ch = sb.channel("cms-all");
-    for (const table of ["pages", "tokens", "copy_items", "copy_docs", "history", "redirects"]) ch.on("postgres_changes", { event: "*", schema: "cms", table }, kick);
+    for (const table of ["pages", "tokens", "copy_items", "copy_docs", "history", "redirects", "publishes"]) ch.on("postgres_changes", { event: "*", schema: "cms", table }, kick);
     ch.subscribe();
     return () => sb.removeChannel(ch);
   },

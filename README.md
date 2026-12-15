@@ -15,6 +15,7 @@ Copy, tokens and sitemap status for the new gardian.com, edited by the team and 
 3. `003_cms_live.sql`: live updates (Realtime) and `cms.site_content()` for the build.
 4. `004`–`005`: preview rebuild on save; every page's copy.
 6. `006_cms_seo.sql`: SEO tab — `cms.redirects` (old ty-gard.com / shock-gard.com / gardian.com addresses → new pages, with history), index/sitemap switches on `cms.pages`, redirects in `cms.site_content()`. The website build writes them to `public/_redirects` (Netlify format).
+7. `007_cms_publishes.sql`: History tab — `cms.publishes`, one row per build of the site, written by the website's Preview workflow through `cms.log_publish()` (optional shared secret: Vault `publish_log_secret` = GitHub secret `PUBLISH_LOG_SECRET`).
 
 ## Add an editor
 ```sql
