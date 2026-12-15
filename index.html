@@ -162,6 +162,28 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
 .ts-sample{font-weight:400;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
 @media (max-width:760px){.copy-wrap,.two{grid-template-columns:1fr}.item{grid-template-columns:1fr}.i-meta{align-items:flex-start;text-align:left}.tok-row{grid-template-columns:1fr 1fr}.c-note,.c-url{width:auto}.panel{width:100%}}
+.seo-r{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:8px 0;font-size:12px}
+.seo-r .from{width:330px;flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seo-r .arrow{flex:none;color:var(--ink-soft)}
+.seo-r .to{width:260px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seo-r .to .k{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.seo-r .st{width:130px;flex:none}
+.seo-r .nt{flex:1;min-width:0;color:var(--ink-mid);font-size:11px}
+.seo-r .act{flex:none;display:flex;gap:6px;align-items:center}
+.pill.ready{background:var(--ink);color:#fafafa}
+.pill.waiting{background:var(--lilac);border-color:var(--lilac)}
+.pill.same{color:var(--ink-mid);border-color:var(--ink-mid)}
+.pill.retired{color:var(--ink-soft);border-color:var(--ink-soft)}
+.pill.needs{color:var(--orange);border-color:var(--orange)}
+.appr{font-size:11px;color:var(--ok);white-space:nowrap}
+.len{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.len.bad{color:var(--orange)}
+.meta-t{flex:1;min-width:0;overflow:hidden}
+.chip{display:inline-block;font-size:10.5px;line-height:1;padding:3px 6px;border-radius:999px;border:1px solid var(--ink-mid);color:var(--ink-mid);background:transparent;cursor:pointer;white-space:nowrap;font-family:inherit;vertical-align:1px}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip.warn{border-color:var(--orange);color:var(--orange)}
+.chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.15);font-size:12px;align-items:baseline}
+.chk .c-st{width:110px;flex:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fafafa;padding:8px 14px;border-radius:var(--radius);font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -185,6 +207,7 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
     <button class="tab" data-tab="legal" type="button">Legal</button>
     <button class="tab" data-tab="assets" type="button">Assets</button>
     <button class="tab" data-tab="styles" type="button">Styles</button>
+    <button class="tab" data-tab="seo" type="button">SEO</button>
   </nav>
 
   <section class="view" id="v-sitemap">
@@ -192,7 +215,7 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
       <div class="tiles" id="sm-tiles"></div>
       <div class="toolbar-r"><input class="search" id="sm-q" placeholder="find a page" aria-label="Find a page"></div>
     </div>
-    <p class="note">Sitemap from the design handoff (60 pages, URL + H1), with the state of each page on the <code>ty-gard-page</code> branch. Started pages link to the team preview (aermkv.github.io/gardian-landing-page-preview); a page built locally but not pushed yet shows a 404 there. Hover a row for its note.</p>
+    <p class="note">Sitemap from the design handoff (60 pages, URL + H1), with the state of each page on the <code>ty-gard-page</code> branch. Started pages link to the team preview (aermkv.github.io/gardian-landing-page-preview); a page built locally but not pushed yet shows a 404 there. Hover a row for its note. <span class="chip">← 2 old</span> = addresses on the old sites that redirect to the page; <span class="chip warn">SEO</span> = title or description missing or off-length (SEO tab).</p>
     <div id="sm-list"><div class="empty">Loading…</div></div>
   </section>
 
@@ -217,7 +240,15 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
     <div id="as-list"><div class="empty">Loading…</div></div>
   </section>
 
-  <section class="view" id="v-styles">
+  <section class="view" id="v-seo" hidden>
+    <div class="toolbar">
+      <div class="tiles" id="seo-tiles"></div>
+      <div class="toolbar-r"><div class="seg" role="group" aria-label="SEO view" id="seo-seg"></div><input class="search" id="seo-q" placeholder="find an address" aria-label="Find an address"></div>
+    </div>
+    <div id="seo-main"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="view" id="v-styles" hidden>
     <div id="st-main"><div class="empty">Loading…</div></div>
   </section>
 </div>
@@ -239,7 +270,7 @@ select.sel{height:22px;border:0;border-bottom:2px solid var(--ink);background:tr
 'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state={db:null,user:null,me:null,canEdit:false,pages:{},tokens:{},copy:{},assets:{},styles:null,legal:null,history:[],names:{},tab:'sitemap',copySel:'tokens',smFilter:'',histScope:null,links:{},vis:'all'};
+const state={db:null,user:null,me:null,canEdit:false,pages:{},tokens:{},copy:{},assets:{},styles:null,legal:null,history:[],names:{},tab:'sitemap',copySel:'tokens',smFilter:'',histScope:null,links:{},vis:'all',redirects:[],seoView:'redirects',seoPage:'',seoFilter:'',seoRef:null};
 const HIDDEN_RE=/^(title tag|meta description|image alt|hero alt|.*scene alt|skip link|home link label|menu|viewer labels|layer toggles|preview-link notice|accordion placeholder|demo notice|controls|status line|typing label|handoff spec|status|columns)$/i;
 const LINK_RE=/^(link|links|cta|explore link|tech hub link|load planner link|contact link|homepage link|legal links|.* column)$/i;
 function isHidden(it){return typeof it.hidden==='boolean'?it.hidden:HIDDEN_RE.test(it.label||'')}
@@ -253,9 +284,9 @@ function nameOf(id){if(!id)return'';if(String(id).startsWith('claude'))return'Cl
 async function resolveNames(){}
 
 /* ---------- tabs ---------- */
-function showTab(t){state.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['sitemap','copy','legal','assets','styles'].forEach(v=>{$('#v-'+v).hidden=v!==t});try{history.replaceState(null,'','#'+t)}catch(e){}}
+function showTab(t){state.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['sitemap','copy','legal','assets','styles','seo'].forEach(v=>{$('#v-'+v).hidden=v!==t});try{history.replaceState(null,'','#'+t)}catch(e){}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-const h0=(location.hash||'').slice(1);showTab(['sitemap','copy','legal','assets','styles'].includes(h0)?h0:'sitemap');
+const h0=(location.hash||'').slice(1);showTab(['sitemap','copy','legal','assets','styles','seo'].includes(h0)?h0:'sitemap');
 
 /* ---------- token rendering ---------- */
 function renderText(txt){const parts=[];let last=0;const re=/\{\{([a-z0-9-]+)\}\}/g;let m;while((m=re.exec(txt))){parts.push(flagPlain(txt.slice(last,m.index)));const t=state.tokens[m[1]];parts.push(t?`<span class="tok" title="${esc(m[1])}">${esc(t.value)}</span>`:`<span class="tok miss" title="unknown token ${esc(m[1])}">{{${esc(m[1])}}}</span>`);last=re.lastIndex}parts.push(flagPlain(txt.slice(last)));return parts.join('')}
@@ -275,9 +306,10 @@ function renderSitemap(){const pages=Object.values(state.pages).sort((a,b)=>(a.o
  const groups=GROUP_ORDER.filter(g=>list.some(p=>p.group===g));
  let html=`<div class="table-h"><div class="c-url">URL</div><div class="c-h1">H1</div><div class="c-st" style="width:170px">Status</div><div class="c-act" style="width:150px">Preview · copy</div></div>`;
  for(const g of groups){html+=`<div class="group">${esc(g)}</div>`;for(const p of list.filter(p=>p.group===g)){const hasCopy=!!state.copy[p.copy||p.id];const started=p.status!=='not-started'&&p.status!=='remove';
-  html+=`<div class="row" data-id="${esc(p.id)}" title="${esc(p.note||'')}"><div class="c-url" title="${esc(p.url)}">${esc(p.url)}</div><div class="c-h1">${esc(p.h1)}</div><div class="c-st" style="width:170px">${state.canEdit?`<select class="sel st-sel" data-id="${esc(p.id)}" aria-label="Status of ${esc(p.url)}">${STATUS.map(([k,l])=>`<option value="${k}" ${p.status===k?'selected':''}>${l}</option>`).join('')}</select>`:`<span class="pill ${esc(p.status)}">${esc(stLabel(p.status))}</span>`}</div><div class="c-act" style="width:150px">${started&&p.preview?`<a href="${esc(p.preview)}" target="_blank" rel="noopener">preview ↗</a>`:started?'<span class="k">no preview yet</span>':''}${hasCopy?` <button class="btn-ghost btn copy-link" data-copy="${esc(p.copy||p.id)}" type="button">copy</button>`:''}</div></div>`}}
+  html+=`<div class="row" data-id="${esc(p.id)}" title="${esc(p.note||'')}"><div class="c-url" title="${esc(p.url)}">${esc(p.url)}</div><div class="c-h1">${esc(p.h1)} ${smChips(p)}</div><div class="c-st" style="width:170px">${state.canEdit?`<select class="sel st-sel" data-id="${esc(p.id)}" aria-label="Status of ${esc(p.url)}">${STATUS.map(([k,l])=>`<option value="${k}" ${p.status===k?'selected':''}>${l}</option>`).join('')}</select>`:`<span class="pill ${esc(p.status)}">${esc(stLabel(p.status))}</span>`}</div><div class="c-act" style="width:150px">${started&&p.preview?`<a href="${esc(p.preview)}" target="_blank" rel="noopener">preview ↗</a>`:started?'<span class="k">no preview yet</span>':''}${hasCopy?` <button class="btn-ghost btn copy-link" data-copy="${esc(p.copy||p.id)}" type="button">copy</button>`:''}</div></div>`}}
  $('#sm-list').innerHTML=html;
  $('#sm-list').querySelectorAll('.st-sel').forEach(s=>s.addEventListener('change',()=>setPageStatus(s.dataset.id,s.value)));
+ $('#sm-list').querySelectorAll('.chip[data-seo]').forEach(b=>b.addEventListener('click',()=>{state.seoView=b.dataset.view;state.seoPage=b.dataset.seo;state.seoFilter='';showTab('seo');renderSeo()}));
  $('#sm-list').querySelectorAll('.copy-link').forEach(b=>b.addEventListener('click',()=>{state.copySel=b.dataset.copy;showTab('copy');renderCopy()}))}
 $('#sm-q').addEventListener('input',renderSitemap);
 async function setPageStatus(id,status){try{await CMS.setPageStatus(id,status);toast('Status saved')}catch(e){toast('Could not save: '+(e.message||e))}}
@@ -344,6 +376,72 @@ async function renderHistory(){const sc=state.histScope;let list=state.history.s
  $('#hist').querySelectorAll('.h-restore').forEach(b=>b.addEventListener('click',()=>restore(b.dataset.id)))}
 async function restore(hid){const h=state.history.find(x=>String(x.id)===String(hid));if(!h)return;try{await CMS.updateItem(h.ref,{text:h.before});toast('Restored')}catch(e){toast('Could not restore: '+(e.message||e))}}
 
+/* ---------- SEO ---------- */
+const LIVE=['built','placeholder'];
+const OLD_ORIGIN={'gardian.com':'https://gardian.com','ty-gard.com':'https://ty-gard.com','shock-gard.com':'https://shock-gard.com'};
+const SITES=['gardian.com','ty-gard.com','shock-gard.com'];
+const SITE_NOTE={'gardian.com':'Same domain as the new site: the new host answers these old addresses with redirects.','ty-gard.com':'Applies once ty-gard.com forwards to gardian.com (then also Search Console → Change of Address).','shock-gard.com':'Applies once shock-gard.com forwards to gardian.com (then also Search Console → Change of Address).'};
+// a page's search title and description are its copy items under meta (one place to edit them: the Copy tab)
+const META_OVERRIDE={'ty-gard-products':{title:'ty-gard/products/title',description:'ty-gard/meta/description'}};
+function itemByKey(key){const [d,s,i]=key.split('/');const doc=state.copy[d];const sec=doc&&(doc.sections||[]).find(x=>x.id===s);return sec&&(sec.items||[]).find(x=>x.id===i)}
+function renderPlain(txt){return txt.replace(/\{\{([a-z0-9-]+)\}\}/g,(m,id)=>state.tokens[id]?state.tokens[id].value:m)}
+function pageMeta(p){const o=META_OVERRIDE[p.id];let tk,dk;if(o){tk=o.title;dk=o.description}else{const doc=Object.values(state.copy).filter(c=>c.page===p.id).sort((a,b)=>(a.order||0)-(b.order||0))[0];if(!doc)return{doc:null};tk=doc.id+'/meta/title';dk=doc.id+'/meta/description'}
+ const t=itemByKey(tk),d=itemByKey(dk);const plain=x=>x&&x.text?renderPlain(x.text):'';return{doc:tk.split('/')[0],title:plain(t),desc:plain(d)}}
+function metaIssues(p){if(!LIVE.includes(p.status)&&p.status!=='in-progress')return[];if(p.seoIndex===false)return[];const m=pageMeta(p);if(!m.doc)return['no copy page yet'];const out=[];if(!m.title)out.push('no title');else if(m.title.length>60)out.push('title '+m.title.length+' chars');if(!m.desc)out.push('no description');else if(m.desc.length>160||m.desc.length<70)out.push('description '+m.desc.length+' chars');return out}
+function redirectsTo(id){return state.redirects.filter(r=>r.toPage===id&&r.code!==410)}
+function rStatus(r){if(r.code===410)return['retired','Retired (410)'];if(r.toPage){const p=state.pages[r.toPage];if(!p)return['needs','Page missing'];if(r.site==='gardian.com'&&p.url===r.from)return['same','Same address'];if(p.status==='remove')return['needs','Page to be removed'];return LIVE.includes(p.status)?['ready','Ready']:['waiting','Waiting for page']}if(r.toUrl)return['ready','Ready'];return['needs','Needs a target']}
+function smChips(p){const rs=redirectsTo(p.id);const iss=metaIssues(p);return (rs.length?`<button class="chip" type="button" data-seo="${esc(p.id)}" data-view="redirects" title="${esc(rs.map(r=>r.site+r.from).join('\n'))}">← ${rs.length} old</button> `:'')+(iss.length?`<button class="chip warn" type="button" data-seo="${esc(p.id)}" data-view="pages" title="${esc(iss.join(', '))}">SEO</button>`:'')}
+function pageOptions(sel){const pages=Object.values(state.pages).sort((a,b)=>(a.order||0)-(b.order||0));return GROUP_ORDER.map(g=>{const ps=pages.filter(p=>p.group===g);return ps.length?`<optgroup label="${esc(g)}">${ps.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.url)} · ${esc(p.h1)}</option>`).join('')}</optgroup>`:''}).join('')}
+function renderSeo(){const R=state.redirects;const cnt={};R.forEach(r=>{const k=rStatus(r)[0];cnt[k]=(cnt[k]||0)+1});const appr=R.filter(r=>r.decision==='approved').length;
+ const live=Object.values(state.pages).filter(p=>p.status!=='remove');const iss=live.filter(p=>metaIssues(p).length).length;
+ const T=[['','old addresses',R.length],['ready','ready',(cnt.ready||0)+(cnt.same||0)],['waiting','waiting for page',cnt.waiting||0],['needs','needs a target',cnt.needs||0],['retired','retired (410)',cnt.retired||0]];
+ $('#seo-tiles').innerHTML=state.seoView==='redirects'?T.map(([k,l,n])=>`<button class="tile ${state.seoFilter===k?'active':''}" data-f="${k}"><b>${n}</b><span>${l}</span></button>`).join('')+`<div class="tile" style="cursor:default"><b>${appr}/${R.length}</b><span>approved</span></div>`:state.seoView==='pages'?`<div class="tile" style="cursor:default"><b>${live.length}</b><span>pages</span></div><div class="tile" style="cursor:default"><b>${iss}</b><span>title / description to fix</span></div><div class="tile" style="cursor:default"><b>${live.filter(p=>p.seoIndex===false).length}</b><span>noindex</span></div>`:'';
+ $('#seo-tiles').querySelectorAll('.tile[data-f]').forEach(b=>b.addEventListener('click',()=>{state.seoFilter=b.dataset.f;renderSeo()}));
+ $('#seo-seg').innerHTML=[['redirects','Redirects'],['pages','Titles & indexing'],['launch','Launch checklist']].map(([k,l])=>`<button type="button" data-v="${k}" class="${state.seoView===k?'active':''}">${l}</button>`).join('');
+ $('#seo-seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{state.seoView=b.dataset.v;state.seoFilter='';renderSeo()}));
+ $('#seo-q').hidden=state.seoView==='launch';
+ if(state.seoView==='pages')return renderSeoPages();if(state.seoView==='launch')return renderSeoLaunch();renderRedirects()}
+function renderRedirects(){const q=($('#seo-q').value||'').toLowerCase();const pg=state.seoPage;
+ let html=`<p class="note">Every page and file on the old WordPress sites, and where it goes on the new site. The website build turns these into permanent (301) redirects; retired addresses answer 410 (gone on purpose). A redirect is <b>ready</b> when its page is on the new site and <b>waiting</b> while that page is still to be built. Approve each one once checked: the site launches with approved redirects.</p>`;
+ if(pg){const p=state.pages[pg];html+=`<p class="hint">Showing redirects to <b>${esc(p?p.url:pg)}</b> · <button class="btn btn-ghost" id="seo-all" type="button">show all</button></p>`}
+ const R=state.redirects.filter(r=>(!pg||r.toPage===pg)&&(!state.seoFilter||rStatus(r)[0]===state.seoFilter||state.seoFilter==='ready'&&rStatus(r)[0]==='same')&&(!q||(r.site+r.from+' '+r.toPage+' '+r.toUrl+' '+r.note).toLowerCase().includes(q)));
+ for(const site of SITES){const rs=R.filter(r=>r.site===site).sort((a,b)=>(a.order||0)-(b.order||0)||a.from.localeCompare(b.from));if(!rs.length&&(pg||q||state.seoFilter))continue;
+  html+=`<div class="group" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span>${esc(site)} <span class="k" style="text-transform:none;font-weight:400;letter-spacing:0">· ${esc(SITE_NOTE[site])}</span></span>${state.canEdit?`<button class="btn btn-ghost r-new" data-site="${esc(site)}" type="button">+ add</button>`:''}</div>`;
+  for(const r of rs){const [sk,sl]=rStatus(r);const p=state.pages[r.toPage];const to=r.code===410?'<span class="k">gone</span>':p?`${esc(p.h1)}<span class="k">${esc(p.url)}</span>`:r.toUrl?`<span class="k">${esc(r.toUrl)}</span>`:'<span class="k">—</span>';const old=r.from.includes('*')?esc(r.from):`<a href="${esc(OLD_ORIGIN[r.site]+r.from)}" target="_blank" rel="noopener" title="Open the old page">${esc(r.from)}</a>`;
+   html+=`<div class="seo-r" data-id="${r.id}"><div class="from" title="${esc(r.site+r.from)}">${old}</div><div class="arrow">→</div><div class="to">${to}</div><div class="st"><span class="pill ${sk}">${sl}</span></div><div class="nt">${r.decision==='approved'?'<span class="appr">✓ approved</span> ':''}${esc(r.note)}</div><div class="act">${state.canEdit?`<button class="btn btn-ghost r-edit" type="button">edit</button>`:''}<button class="btn btn-ghost r-hist" type="button">history</button></div></div>`}}
+ $('#seo-main').innerHTML=html;
+ const all=$('#seo-all');if(all)all.addEventListener('click',()=>{state.seoPage='';renderSeo()});
+ $('#seo-main').querySelectorAll('.r-edit').forEach(b=>b.addEventListener('click',()=>editRedirect(+b.closest('.seo-r').dataset.id)));
+ $('#seo-main').querySelectorAll('.r-hist').forEach(b=>b.addEventListener('click',()=>{const r=state.redirects.find(x=>x.id===+b.closest('.seo-r').dataset.id);openHistory({ref:'redirect:'+r.site+r.from})}));
+ $('#seo-main').querySelectorAll('.r-new').forEach(b=>b.addEventListener('click',()=>newRedirect(b.dataset.site,b.closest('.group'))))}
+function redirectEditor(r){const target=r.code===410?'__410':r.toPage?r.toPage:r.toUrl?'__url':'';return `<div class="ed-row"><label class="grow">Goes to<br><select class="sel" style="width:100%" id="re-to"><option value="" ${target===''?'selected':''}>— choose a page —</option>${pageOptions(r.toPage)}<option value="__url" ${target==='__url'?'selected':''}>Another address…</option><option value="__410" ${target==='__410'?'selected':''}>Retire it (410, gone on purpose)</option></select></label><label class="grow" id="re-url-l" ${target==='__url'?'':'hidden'}>Address<br><input class="search" style="width:100%" id="re-url" value="${esc(r.toUrl)}" placeholder="/resources/downloads/ty-gard-ds-brochure.pdf or https://…" spellcheck="false"></label><label>Type<br><select class="sel" id="re-code"><option value="301" ${r.code!==302?'selected':''}>permanent (301)</option><option value="302" ${r.code===302?'selected':''}>temporary (302)</option></select></label><label>Decision<br><select class="sel" id="re-dec"><option value="proposed" ${r.decision!=='approved'?'selected':''}>proposed</option><option value="approved" ${r.decision==='approved'?'selected':''}>approved</option></select></label></div><div class="ed-row"><label class="grow">Note<br><input class="search" style="width:100%" id="re-note" value="${esc(r.note)}"></label></div>`}
+function readRedirectEditor(ed){const to=ed.querySelector('#re-to').value;const code=to==='__410'?410:+ed.querySelector('#re-code').value;return{to_page:to&&!to.startsWith('__')?to:null,to_url:to==='__url'?(ed.querySelector('#re-url').value.trim()||null):null,code,decision:ed.querySelector('#re-dec').value,note:ed.querySelector('#re-note').value.trim()||null}}
+function wireRedirectEditor(ed){const sel=ed.querySelector('#re-to');sel.addEventListener('change',()=>{ed.querySelector('#re-url-l').hidden=sel.value!=='__url'})}
+function editRedirect(id){const r=state.redirects.find(x=>x.id===id);const row=$('#seo-main').querySelector(`.seo-r[data-id="${id}"]`);if(!row||$('#seo-main').querySelector('.editor'))return;
+ const ed=document.createElement('div');ed.className='editor';ed.innerHTML=redirectEditor(r)+`<div class="ed-row"><button class="btn re-save" type="button">Save</button><button class="btn btn-ghost re-cancel" type="button">cancel</button><button class="btn btn-ghost re-del" type="button">delete</button><span class="hint grow" style="text-align:right">${esc(r.site+r.from)}</span></div>`;row.after(ed);wireRedirectEditor(ed);
+ ed.querySelector('.re-cancel').addEventListener('click',()=>{ed.remove();if(pending)refresh()});
+ ed.querySelector('.re-del').addEventListener('click',async()=>{if(!confirm('Delete the redirect for '+r.site+r.from+'?'))return;try{await CMS.deleteRedirect(id);ed.remove();refresh();toast('Redirect deleted')}catch(e){toast('Could not delete: '+(e.message||e))}});
+ ed.querySelector('.re-save').addEventListener('click',async()=>{const patch=readRedirectEditor(ed);if(patch.code!==410&&!patch.to_page&&!patch.to_url){toast('Choose where it goes, or retire it');return}try{await CMS.updateRedirect(id,patch);ed.remove();refresh();toast('Redirect saved')}catch(e){toast('Could not save: '+(e.message||e))}})}
+function newRedirect(site,anchor){if($('#seo-main').querySelector('.editor'))return;const ed=document.createElement('div');ed.className='editor';ed.innerHTML=`<div class="ed-row"><label class="grow">Old address on ${esc(site)}<br><input class="search" style="width:100%" id="re-from" placeholder="/old-page/  (or /folder/* for everything under it)" spellcheck="false"></label></div>`+redirectEditor({toPage:'',toUrl:'',code:301,decision:'proposed',note:''})+`<div class="ed-row"><button class="btn re-save" type="button">Add</button><button class="btn btn-ghost re-cancel" type="button">cancel</button><span class="err" id="re-err"></span></div>`;anchor.after(ed);wireRedirectEditor(ed);ed.querySelector('#re-from').focus();
+ ed.querySelector('.re-cancel').addEventListener('click',()=>{ed.remove();if(pending)refresh()});
+ ed.querySelector('.re-save').addEventListener('click',async()=>{let from=ed.querySelector('#re-from').value.trim();try{if(/^https?:\/\//.test(from))from=new URL(from).pathname}catch(e){}if(!from.startsWith('/')){ed.querySelector('#re-err').textContent='Start the address with /';return}const patch=readRedirectEditor(ed);if(patch.code!==410&&!patch.to_page&&!patch.to_url){ed.querySelector('#re-err').textContent='Choose where it goes, or retire it.';return}
+  try{await CMS.createRedirect({from_site:site,from_path:from,kind:from.includes('*')?'pattern':/\.[a-z0-9]{2,4}$/i.test(from)?'file':'page',sort:50,...patch});ed.remove();refresh();toast('Redirect added')}catch(e){ed.querySelector('#re-err').textContent=/duplicate|unique/i.test(e.message)?'That address already has a redirect.':(e.message||String(e))}})}
+function renderSeoPages(){const q=($('#seo-q').value||'').toLowerCase();const pg=state.seoPage;const pages=Object.values(state.pages).filter(p=>p.status!=='remove'&&(!pg||p.id===pg)).sort((a,b)=>(a.order||0)-(b.order||0)).filter(p=>!q||(p.url+' '+p.h1).toLowerCase().includes(q));
+ let html=`<p class="note">What search engines see for each page. The title and description are the page’s copy items <i>Page title</i> and <i>Meta description</i>: click a title to edit them in the Copy tab. Aim for a title under 60 characters and a description of 70–160. <b>Index</b> off adds noindex; <b>Sitemap</b> off leaves the page out of sitemap.xml. The preview site stays noindex whatever is set here: these switches are for launch.</p>`;
+ if(pg){const p=state.pages[pg];html+=`<p class="hint">Showing <b>${esc(p?p.url:pg)}</b> · <button class="btn btn-ghost" id="seo-all" type="button">show all</button></p>`}
+ html+=`<div class="table-h"><div class="c-url" style="width:240px">URL</div><div class="meta-t">Title · description</div><div style="width:60px">Index</div><div style="width:60px">Sitemap</div><div style="width:90px">Old addresses</div></div>`;
+ for(const g of GROUP_ORDER){const ps=pages.filter(p=>p.group===g);if(!ps.length)continue;html+=`<div class="group">${esc(g)}</div>`;
+  for(const p of ps){const m=pageMeta(p);const iss=metaIssues(p);const tl=m.title?m.title.length:0,dl=m.desc?m.desc.length:0;const n=redirectsTo(p.id).length;
+   const tog=(k,v)=>state.canEdit?`<input type="checkbox" class="seo-tog" data-id="${esc(p.id)}" data-k="${k}" ${v?'checked':''} aria-label="${k==='seo_index'?'Index':'Sitemap'} ${esc(p.url)}">`:(v?'yes':'no');
+   html+=`<div class="row" title="${esc(iss.join(', '))}"><div class="c-url" style="width:240px" title="${esc(p.url)}">${esc(p.url)}<div class="k" style="font-family:inherit">${esc(stLabel(p.status))}</div></div><div class="meta-t">${m.doc?`<div><button class="meta-edit" style="all:unset;cursor:pointer;font-size:12.5px" data-doc="${esc(m.doc)}" type="button">${m.title?esc(m.title):'<span class="len bad">no title</span>'}</button> <span class="len ${tl>60||!tl?'bad':''}">${tl}</span></div><div class="k" style="font-size:11.5px;line-height:1.45">${m.desc?esc(m.desc):'<span class="len bad">no description</span>'} <span class="len ${!dl||dl>160||dl<70?'bad':''}">${dl}</span></div>`:'<span class="k">no copy page yet</span>'}</div><div style="width:60px">${tog('seo_index',p.seoIndex!==false)}</div><div style="width:60px">${tog('seo_sitemap',p.seoSitemap!==false)}</div><div style="width:90px">${n?`<button class="chip" type="button" data-seo="${esc(p.id)}">← ${n}</button>`:'<span class="k">—</span>'}</div></div>`}}
+ $('#seo-main').innerHTML=html;const all=$('#seo-all');if(all)all.addEventListener('click',()=>{state.seoPage='';renderSeo()});
+ $('#seo-main').querySelectorAll('.meta-edit').forEach(b=>b.addEventListener('click',()=>{state.copySel=b.dataset.doc;state.vis='hidden';showTab('copy');renderCopy()}));
+ $('#seo-main').querySelectorAll('.chip[data-seo]').forEach(b=>b.addEventListener('click',()=>{state.seoView='redirects';state.seoPage=b.dataset.seo;renderSeo()}));
+ $('#seo-main').querySelectorAll('.seo-tog').forEach(c=>c.addEventListener('change',async()=>{try{await CMS.setPageSeo(c.dataset.id,{[c.dataset.k]:c.checked});toast('Saved')}catch(e){c.checked=!c.checked;toast('Could not save: '+(e.message||e))}}))}
+function renderSeoLaunch(){const L=state.seoRef;if(!L){$('#seo-main').innerHTML='<div class="empty">Loading…</div>';return}
+ $('#seo-main').innerHTML=`<p class="note">${esc(L.intro||'')}</p>`+(L.checklist||[]).map(g=>`<div class="group">${esc(g.group)}</div>`+(g.items||[]).map(i=>`<div class="chk"><div class="c-st"><span class="pill ${esc(i.status)}">${esc(stLabel(i.status))}</span></div><div><b style="font-weight:600">${esc(i.title)}</b><div class="k" style="font-size:12px;line-height:1.5">${esc(i.text)}</div></div></div>`).join('')).join('')}
+$('#seo-q').addEventListener('input',renderSeo);
+
 /* ---------- legal ---------- */
 function renderLegal(){const L=state.legal;if(!L){$('#legal-list').innerHTML='<div class="empty">Loading…</div>';return}
  $('#legal-list').innerHTML=`<div class="table-h"><div class="c-url" style="width:260px">Item</div><div class="c-h1">What to keep in mind</div><div class="c-st">Status</div></div>`+(L.items||[]).map(i=>`<div class="row"><div class="c-url" style="width:260px;font-family:inherit;font-size:13px;white-space:normal">${esc(i.title)}</div><div class="c-h1" style="font-size:12px;line-height:1.5">${esc(i.text)}</div><div class="c-st"><span class="pill ${esc(i.status)}">${esc(stLabel(i.status))}</span></div></div>`).join('')}
@@ -368,13 +466,13 @@ function renderStyles(){const S=state.styles;if(!S){$('#st-main').innerHTML='<di
  $('#st-main').innerHTML=html}
 
 /* ---------- boot ---------- */
-function renderAll(){renderSitemap();if(state.tab==='copy'||true)renderCopy();renderLegal();renderAssets();renderStyles()}
+function renderAll(){renderSitemap();renderCopy();renderLegal();renderAssets();renderStyles();renderSeo()}
 let pending=false;
-function applyData(d){Object.assign(state,d);renderSitemap();renderCopy();if(!$('#panel').hidden)renderHistory()}
+function applyData(d){Object.assign(state,d);renderSitemap();renderCopy();renderSeo();if(!$('#panel').hidden)renderHistory()}
 async function refresh(){if(document.querySelector('.editor')||!$('#pop').hidden){pending=true;return}pending=false;try{applyData(await CMS.load());$('#conn').textContent='Up to date'}catch(e){$('#conn').textContent='Could not load: '+(e.message||e)}}
 setInterval(()=>{if(pending)refresh()},1500);
 async function boot(){
- try{const r=await fetch('data/reference.json',{cache:'no-store'});const ref=await r.json();state.assets=ref.assets||{};state.legal=ref.legal||null;state.styles=ref.styles||null}catch(e){}
+ try{const r=await fetch('data/reference.json',{cache:'no-store'});const ref=await r.json();state.assets=ref.assets||{};state.legal=ref.legal||null;state.styles=ref.styles||null;state.seoRef=ref.seo||null}catch(e){}
  renderLegal();renderAssets();renderStyles();
  const g=$('#gate'),st=$('#g-status');const show=(t,err)=>{st.textContent=t;st.className='g-status'+(err?' err':'');st.hidden=!t};
  if(CMS.redirectError)show(CMS.redirectError,true);

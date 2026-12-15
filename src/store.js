@@ -26,7 +26,7 @@ function readRedirectError() {
 // Shape the tables into what the page renders.
 function shape(rows) {
   const pages = {}, tokens = {}, copy = {}, links = {};
-  for (const p of rows.pages) pages[p.id] = { id: p.id, order: p.sort, group: p.group, url: p.url, h1: p.h1, status: p.status, statusSource: p.status_source, note: p.note || "", preview: p.preview_url || "", copy: p.copy_doc || "", updatedAt: p.updated_at, updatedBy: p.updated_by };
+  for (const p of rows.pages) pages[p.id] = { id: p.id, order: p.sort, group: p.group, url: p.url, h1: p.h1, status: p.status, statusSource: p.status_source, note: p.note || "", preview: p.preview_url || "", copy: p.copy_doc || "", updatedAt: p.updated_at, updatedBy: p.updated_by, seoIndex: p.seo_index !== false, seoSitemap: p.seo_sitemap !== false, seoNote: p.seo_note || "" };
   for (const t of rows.tokens) tokens[t.id] = { id: t.id, key: t.key, value: t.value, kind: t.kind, note: t.note || "", v: t.version, updatedAt: t.updated_at, updatedBy: t.updated_by };
   for (const d of rows.docs) copy[d.id] = { id: d.id, page: d.page_id, order: d.sort, title: d.title, note: d.note || "", sections: [] };
   for (const it of rows.items.sort((a, b) => a.sort - b.sort)) {
@@ -37,18 +37,20 @@ function shape(rows) {
     if (it.href) links[`${it.doc}/${it.section}/${it.item}`] = { key: `${it.doc}/${it.section}/${it.item}`, href: it.href };
   }
   const history = rows.history.map((h) => ({ id: h.id, ts: Date.parse(h.at), user: h.actor, kind: h.kind, target: h.target, before: h.before || "", after: h.after || "", ref: h.ref, page: h.ref.split("/")[0] }));
-  return { pages, tokens, copy, links, history };
+  const redirects = (rows.redirects || []).map((r) => ({ id: r.id, site: r.from_site, from: r.from_path, kind: r.kind, toPage: r.to_page || "", toUrl: r.to_url || "", code: r.code, decision: r.decision, note: r.note || "", order: r.sort, updatedAt: r.updated_at, updatedBy: r.updated_by }));
+  return { pages, tokens, copy, links, history, redirects };
 }
 
 async function loadAll() {
-  const [pages, tokens, docs, items, history] = await Promise.all([
+  const [pages, tokens, docs, items, history, redirects] = await Promise.all([
     cms.from("pages").select("*"),
     cms.from("tokens").select("*"),
     cms.from("copy_docs").select("*"),
     cms.from("copy_items").select("*"),
     cms.from("history").select("*").order("at", { ascending: false }).limit(500),
+    cms.from("redirects").select("*"),
   ]);
-  return shape({ pages: fail(pages), tokens: fail(tokens), docs: fail(docs), items: fail(items), history: fail(history) });
+  return shape({ pages: fail(pages), tokens: fail(tokens), docs: fail(docs), items: fail(items), history: fail(history), redirects: redirects.error ? [] : redirects.data });
 }
 
 const splitRef = (ref) => { const [doc, section, item] = ref.split("/"); return { doc, section, item }; };
@@ -80,7 +82,7 @@ export const store = {
     let t;
     const kick = () => { clearTimeout(t); t = setTimeout(onChange, 250); };
     const ch = sb.channel("cms-all");
-    for (const table of ["pages", "tokens", "copy_items", "copy_docs", "history"]) ch.on("postgres_changes", { event: "*", schema: "cms", table }, kick);
+    for (const table of ["pages", "tokens", "copy_items", "copy_docs", "history", "redirects"]) ch.on("postgres_changes", { event: "*", schema: "cms", table }, kick);
     ch.subscribe();
     return () => sb.removeChannel(ch);
   },
@@ -88,6 +90,10 @@ export const store = {
   async setPageStatus(id, status) { fail(await cms.from("pages").update({ status, status_source: "manual" }).eq("id", id)); },
   async updateToken(id, patch) { fail(await cms.from("tokens").update(patch).eq("id", id)); },
   async createToken(row) { fail(await cms.from("tokens").insert(row)); },
+  async setPageSeo(id, patch) { fail(await cms.from("pages").update(patch).eq("id", id)); },
+  async updateRedirect(id, patch) { fail(await cms.from("redirects").update(patch).eq("id", id)); },
+  async createRedirect(row) { fail(await cms.from("redirects").insert(row)); },
+  async deleteRedirect(id) { fail(await cms.from("redirects").delete().eq("id", id)); },
   async updateItem(ref, patch) {
     const { doc, section, item } = splitRef(ref);
     fail(await cms.from("copy_items").update(patch).match({ doc, section, item }));
